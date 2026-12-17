@@ -1,0 +1,44 @@
+/* =========================================================
+   Mahesh Marath — Portfolio, Version 2: the shared palette.
+   Loaded by the landing page (v2.html) and by every project page, so they all use the same
+   background, text colours and borders. Everything is derived from two colours (--bg and --text)
+   so changing the look means changing those two plus a few flags. The colour is Nordic fjord blue.
+   Font: Geist (declared in styles.css), 450 weight, -0.025em tracking: already shared by both.
+   ========================================================= */
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  /* the palette: Nordic fjord blue, a dusty blue-grey, with near-black navy text */
+  --bg: #8da5b4;
+  --text: #0b1a23;
+  --faint-pct: 84%;            /* how much of --text the faint text keeps (higher on light pages, for contrast) */
+  --cloud-dot: #3f6075;        /* the opening dot cloud */
+  --hover-lift: 0;             /* how far the cursor's reveal lightens the photo's colours (0 on light pages) */
+  --danger: #9c2a1a;
+
+  /* everything else follows from those */
+  --bg-raised: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --text-dim: color-mix(in srgb, var(--text) 80%, var(--bg));
+  --text-faint: color-mix(in srgb, var(--text) var(--faint-pct), var(--bg));
+  --line: color-mix(in srgb, var(--text) 16%, transparent);
+  --dot: color-mix(in srgb, var(--text) 12%, var(--bg));
+  --shade: rgba(11, 26, 35, 0.25);
+
+  /* the names the shared stylesheet (styles.css) uses */
+  --bg-card: color-mix(in srgb, var(--text) 5%, var(--bg));
+  --photo-card-bg: #faf6f0;  /* screenshots and photos keep a light mat so white UI shots stay legible */
+  --chat-reply-bg: color-mix(in srgb, var(--text) 9%, var(--bg));
+  --text-primary: var(--text);
+  --text-secondary: var(--text-faint);
+  --text-tertiary: var(--text-faint);
+  --border: color-mix(in srgb, var(--text) 16%, var(--bg));
+  --border-strong: var(--text);
+  --link: var(--text-faint);
+  --link-hover: var(--text);
+  --overlay: rgba(10, 20, 20, 0.45);
+  --status-red: var(--danger);
+  color-scheme: light;
+}
+
+/* ---- project page footer: just the copyright line, centred (the light / dark switch is gone) ---- */
+.site-footer { justify-content: center; text-align: center; }

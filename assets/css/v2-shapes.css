@@ -1,0 +1,112 @@
+/* =========================================================
+   Mahesh Marath — Portfolio, Version 2: shared rounded shapes.
+   Loaded by the landing page (v2.html) and by every project page, after styles.css, so the whole site
+   uses the same corners.
+
+   One curve everywhere, drawn with the browser's `corner-shape` where it exists: superellipse(1.6), which sits between a circle
+   (superellipse(1)) and a true squircle (superellipse(2)). Higher numbers square the corner off; the site used 3, which looked tight.
+   A squircle needs more radius than a plain rounded corner to look as round, so the radii here are larger than in styles.css.
+   Browsers without `corner-shape` (Safari / iPhone browsers, Firefox) show ordinary rounded corners of the same size,
+   except for the chat, the password gate and the admin login, which squircle.js redraws by hand (see the end of this file).
+   ========================================================= */
+
+/* ---------- Chat (home page and project pages) ---------- */
+:is(.v2, body) .chat-msg, :is(.v2, body) .chat-chip, :is(.v2, body) .chat-input, :is(.v2, body) .chat-send, :is(.v2, body) .chat-fit,
+:is(.v2, body) .chat-fit-text, :is(.v2, body) .chat-msg--fit, :is(.v2, body) .chat-fit-upload, :is(.v2, body) .chat-fit-run,
+:is(.v2, body) .fit-meter, :is(.v2, body) .fit-meter-bar, :is(.v2, body) .fit-tag, :is(.v2, body) .chat-voice-btn {
+  corner-shape: superellipse(1.6);
+}
+:is(.v2, body) .chat-msg { border-radius: 36px; }
+:is(.v2, body) .chat-msg--assistant { border-radius: 0; }
+:is(.v2, body) .chat-msg--fit { border-radius: 36px; }
+:is(.v2, body) .chat-input { border-radius: 32px; }
+:is(.v2, body) .chat-send { border-radius: 999px; }
+:is(.v2, body) .chat-fit { border-radius: 36px; }
+:is(.v2, body) .chat-fit-text { border-radius: 26px; }
+
+/* The chat's chips, field and send button: bigger type, and the rounder curve */
+:is(.v2, body) .chat-chip, :is(.v2, body) .chat-input, :is(.v2, body) .chat-send { corner-shape: superellipse(1.6); }
+:is(.v2, body) .chat-msg { font-size: 17px; line-height: 1.55; }
+:is(.v2, body) .chat-msg--assistant { font-size: 18px; }
+:is(.v2, body) .chat-chip { font-size: 16px; padding: 11px 20px; border-radius: 999px; }
+:is(.v2, body) .chat-input { font-size: 17px; line-height: 1.4; padding: 15px 22px; border-radius: 40px; }
+:is(.v2, body) .chat-input::placeholder { font-size: 17px; }
+:is(.v2, body) .chat-send { width: 54px; height: 54px; border-radius: 999px; }
+:is(.v2, body) .chat-send svg { width: 20px; height: 20px; }
+:is(.v2, body) .chat-form { gap: 10px; }
+:is(.v2, body) .chat-voice-btn { font-size: 15px; padding: 9px 18px; }
+
+/* ---------- Project pages: screenshots, embeds, the lightbox and the group popover ---------- */
+.case-embed, .case-shot, .case-shot img,
+.lightbox-card, .lightbox-card img,
+.group-popover-card, .group-popover-layer, .group-popover-layer img,
+.voice-stage { corner-shape: superellipse(1.6); }
+.case-embed, .case-shot { border-radius: 28px; }
+.case-shot img { border-radius: 16px; }
+.lightbox-card { border-radius: 44px; }
+.lightbox-card img { border-radius: 20px; }
+.group-popover-card { border-radius: 44px; }
+.group-popover-layer { border-radius: 28px; }
+.group-popover-layer img { border-radius: 20px; }
+.voice-stage { border-radius: 36px; }
+.voice-btn { corner-shape: superellipse(1.6); }
+
+/* ---------- Password gate ---------- */
+.password-gate-card { max-width: 380px; }
+.password-gate-card h2 { font-size: 18px; }
+.password-gate-card p { font-size: 15px; }
+.password-gate-form { gap: 10px; }
+.password-gate-form input,
+.password-gate-form button {
+  font-size: 16px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  corner-shape: superellipse(1.6);
+}
+.password-gate-form button { padding: 13px 26px; }
+
+/* ---------- Admin (login, bar, editor panels) ---------- */
+.admin-modal, .admin-bar, .admin-toast, .admin-study-card, .admin-group-card, .admin-block,
+.admin-insert-menu, .admin-image-item img { corner-shape: superellipse(1.6); }
+.admin-btn, .admin-input, .admin-textarea, .admin-icon-btn { corner-shape: superellipse(1.6); }
+.admin-modal { border-radius: 48px; }
+.admin-bar { border-radius: 28px; }
+.admin-toast { border-radius: 22px; }
+.admin-study-card, .admin-group-card, .admin-block, .admin-insert-menu { border-radius: 22px; }
+.admin-image-item img { border-radius: 14px; }
+.admin-btn { font-size: 14px; padding: 10px 20px; border-radius: 999px; }
+.admin-input { font-size: 15px; padding: 13px 20px; border-radius: 999px; }
+.admin-textarea { font-size: 15px; padding: 14px 20px; border-radius: 26px; }
+.admin-icon-btn { border-radius: 999px; }
+
+/* ---------- Squircle fallback (assets/js/squircle.js) ----------
+   Only used where `corner-shape` isn't supported. The script cuts each element to the squircle outline
+   and draws its fill and border as an SVG background, so the real border is made transparent. */
+.sq-poly {
+  border-radius: 0 !important;
+  border-color: transparent !important;
+  background-color: transparent !important;
+  background-image: var(--sq-n) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-origin: border-box !important;
+  background-clip: border-box !important;
+  box-shadow: none !important;
+}
+.sq-hover:hover:not(:disabled),
+.sq-hover:focus { background-image: var(--sq-s, var(--sq-n)) !important; }
+.sq-poly:focus-visible { outline-offset: -3px !important; }   /* the clip would cut an outline drawn outside */
+
+/* ---------- Phones: smaller corners, since everything is smaller on a narrow screen ---------- */
+@media (max-width: 760px) {
+  :is(.v2, body) .chat-msg, :is(.v2, body) .chat-msg--fit, :is(.v2, body) .chat-fit { border-radius: 26px; }
+  :is(.v2, body) .chat-fit-text { border-radius: 20px; }
+  .case-embed, .case-shot { border-radius: 20px; }
+  .case-shot img { border-radius: 12px; }
+  .lightbox-card, .group-popover-card { border-radius: 30px; }
+  .group-popover-layer { border-radius: 22px; }
+  .group-popover-layer img { border-radius: 14px; }
+  .voice-stage { border-radius: 28px; }
+  .admin-modal { border-radius: 32px; }
+  .admin-bar { border-radius: 22px; }
+}

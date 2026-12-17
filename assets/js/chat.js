@@ -140,12 +140,34 @@
     el("p", "chat-fit-privacy", "Your job description is not saved. It is sent to an AI model only to make this comparison.")
   );
 
+  // "Talk to my assistant": a live avatar that takes over this window (see voice.js). Only
+  // offered when the page names a voice endpoint, so the chat works unchanged without one.
+  var voiceEndpoint = document.body.dataset.voiceEndpoint || "";
+  var voice =
+    voiceEndpoint && window.MKMVoiceUI
+      ? window.MKMVoiceUI({
+          endpoint: voiceEndpoint,
+          persona: new URLSearchParams(location.search).get("persona") || "",
+          onBack: function () {
+            exitVoice();
+          },
+        })
+      : null;
+  var voiceRow = el("div", "chat-voice-row");
+  var voiceBtn = el("button", "chat-voice-btn");
+  voiceBtn.type = "button";
+  voiceBtn.innerHTML =
+    '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M3 7.5a5 5 0 0010 0M8 12.5V15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span>Talk to my assistant</span>';
+  voiceRow.appendChild(voiceBtn);
+
   composer.appendChild(suggestions);
   composer.appendChild(fitPanel);
+  if (voice) composer.appendChild(voiceRow);
   composer.appendChild(form);
   view.appendChild(log);
   view.appendChild(composer);
   main.after(view);
+  if (voice) view.after(voice.el);
 
   var exitBtn = el("button", "chat-exit text-link", "Close");
   exitBtn.type = "button";
@@ -272,8 +294,27 @@
     input.focus({ preventScroll: true });
   }
 
+  function enterVoice() {
+    if (!voice || !isOpen()) return;
+    root.classList.add("voice-mode");
+    voice.open();
+    window.scrollTo(0, 0);
+  }
+
+  function exitVoice() {
+    if (!voice) return;
+    voice.stop();
+    root.classList.remove("voice-mode");
+    scrollToEnd();
+    input.focus({ preventScroll: true });
+  }
+
   function exit() {
     if (!isOpen()) return;
+    if (voice && root.classList.contains("voice-mode")) {
+      voice.stop();
+      root.classList.remove("voice-mode");
+    }
     root.classList.remove("chat-mode");
     syncKeyboard();
     view.hidden = true;
@@ -289,9 +330,11 @@
     btn.addEventListener("click", enter);
   });
   exitBtn.addEventListener("click", exit);
+  voiceBtn.addEventListener("click", enterVoice);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && isOpen()) {
-      if (!fitPanel.hidden) closeFit();
+      if (root.classList.contains("voice-mode")) exitVoice();
+      else if (!fitPanel.hidden) closeFit();
       else exit();
     }
   });

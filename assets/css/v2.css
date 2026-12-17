@@ -1,0 +1,494 @@
+/* =========================================================
+   Mahesh Marath — Portfolio, Version 2
+   A light landing: a slow point cloud, the portrait it gathers into, then the work by year.
+   Font: Geist (same files as the main site).
+   ========================================================= */
+
+@font-face {
+  font-family: "Geist";
+  src: url("../fonts/Geist-VariableFont_wght.ttf") format("truetype-variations"),
+       url("../fonts/Geist-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* colours live in v2-theme.css (shared with the project pages) */
+  --gutter: clamp(20px, 4vw, 48px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.5;
+  /* same type settings as the main site */
+  letter-spacing: -0.025em;
+  font-feature-settings: "ss02", "ss03", "ss06", "ss07", "ss08";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+
+.text-link {
+  color: var(--text-dim);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line);
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.text-link:hover { color: var(--text); text-decoration-color: var(--text); }
+
+a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 12px; }
+
+/* ---------- Page frame (shared with the chat, which expects .page > .shell > header, main, footer) ---------- */
+.v2 .page { min-height: 0; display: block; }
+.v2 .shell { max-width: none; width: 100%; margin: 0; padding: 0; display: block; flex: none; }
+
+/* ---------- Header ---------- */
+.v2-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px var(--gutter);
+  pointer-events: none;
+}
+.v2-header > * { pointer-events: auto; }
+/* Once the work scrolls in, the header gets a soft backing so it never collides with content */
+.v2-header.is-solid {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.v2-header { margin: 0; transition: background 0.3s ease, padding 0.3s ease; }
+.v2-logo { display: inline-flex; color: var(--text); }
+/* "Ask me" and "LinkedIn": the same size, weight and font rendering for both (the button doesn't pick the rendering up on its own in every browser) */
+.v2-nav, .v2-nav a, .v2-ask {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  font-feature-settings: "ss02", "ss03", "ss06", "ss07", "ss08";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.v2-nav { display: flex; gap: 28px; }
+.v2-nav a { color: var(--text-dim); text-decoration: none; transition: color 0.15s ease; }
+.v2-nav a:hover,
+.v2-ask:hover { color: var(--text); }
+.v2-ask { color: var(--text-dim); transition: color 0.15s ease; }
+.v2-ask:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 12px; }
+
+/* ---------- Scroll stage ---------- */
+.stage {
+  position: relative;
+}
+
+/* The cloud and the portrait stay pinned while the page scrolls; the intro text below flows
+   up over it like normal content (the negative margin lets the text start at the top of the stage). */
+.stage-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+}
+
+/* Hero: name and role, a little above the middle of the screen */
+.hero {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--gutter) 6vh;
+  text-align: center;
+  pointer-events: none;
+  opacity: var(--hero, 1);
+  transform: translateY(calc((1 - var(--hero, 1)) * -24px));
+}
+.hero a { pointer-events: auto; }
+/* The entrance animates the children, so it never fights the scroll-driven fade on .hero */
+.hero > * { animation: rise 1.4s var(--ease) 0.2s both; }
+.hero > .hero-role { animation-delay: 0.45s; }
+
+.hero-name,
+.hero-role {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--bg) 90%, transparent), 0 0 8px color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.hero-name {
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.hero-role {
+  margin-top: 20px;
+  font-size: clamp(16px, 1.6vw, 20px);
+  color: var(--text-dim);
+}
+.hero-role .text-link { color: var(--text); }
+
+/* About: normal flowing text under the portrait. It starts below the screen and rises as you scroll. */
+.about {
+  position: relative;
+  z-index: 2;
+  /* a little wider than the portrait (v2.js sets --text-w from the portrait's width) */
+  width: min(var(--text-w, 560px), calc(100% - 2 * var(--gutter)));
+  margin: 245vh auto 0;
+  margin-top: var(--about-top, 245svh);   /* v2.js sets this from the portrait's size */
+  /* the portrait stays pinned while the text rises over it and dissolves; the work then slides up over both */
+  padding-bottom: 52vh;
+  padding-bottom: 52svh;
+}
+
+.about-lead + .about-lead { margin-top: 18px; }
+.about-lead {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  text-align: justify;
+  text-align-last: left;     /* the last line of each paragraph, and the greeting line, start at the left edge */
+  hyphens: auto;             /* breaks long words at the line end so justified lines don't gape */
+  -webkit-hyphens: auto;
+}
+
+/* The reversed copy of the intro text: it only shows inside the portrait's outline (the mask is set in v2.js),
+   and "difference" turns white into the opposite of whatever is behind it, so the words stay readable over the shirt and the face. */
+.about-rev {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.about-rev .about-lead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  color: #fff;
+  will-change: transform, opacity;
+}
+
+/* Words that appear one after another as the portrait forms (driven by scroll, see v2.js) */
+.words {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.word {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  margin: 0;
+  white-space: nowrap;
+  font-size: clamp(26px, 2.4vw, 36px);   /* same as the name */
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--bg) 90%, transparent);
+  will-change: opacity, transform, filter;
+}
+.no-cloud .words { display: none; }
+
+.scroll-hint {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--text-dim);
+  opacity: var(--hint, 1);
+}
+.scroll-hint > * { animation: rise 1.4s var(--ease) 1s both; }
+/* a mouse with its wheel scrolling down */
+.mouse {
+  display: block;
+  position: relative;
+  width: 24px;
+  height: 38px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;   /* fully rounded ends, not a squircle */
+  corner-shape: round;
+}
+.mouse i {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: wheel 1.8s cubic-bezier(0.65, 0, 0.35, 1) 2.2s infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes wheel {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translateY(13px); opacity: 0; }
+  100% { transform: translateY(13px); opacity: 0; }
+}
+
+/* ---------- Work, by year ---------- */
+.work {
+  position: relative;
+  z-index: 3;
+  background: var(--bg);
+  padding: clamp(48px, 8vh, 96px) 0 40px;
+  margin-top: -48vh;
+  margin-top: -48svh;
+}
+/* no soft gradient edge: it used to wash over the last lines of the intro text */
+.work-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.work-title {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 40px;
+}
+
+.year-block {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) 1fr;
+  gap: clamp(24px, 4vw, 64px);
+  padding: 40px 0 72px;
+}
+/* between years: a single fine line */
+.year-block + .year-block {
+  border-top: 1px solid var(--line);
+}
+
+.year-label {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+}
+/* the company leads; the years sit under it as the quiet line */
+.year-org {
+  display: block;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.year-years {
+  display: block;
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: clamp(20px, 2.4vw, 32px) clamp(16px, 2vw, 28px);
+}
+
+.tile {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+.tile-thumb {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 40px;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform 0.5s var(--ease), box-shadow 0.3s ease;
+}
+.tile-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+.tile:hover .tile-thumb,
+.tile:focus-visible .tile-thumb {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent), 0 18px 40px var(--shade);
+}
+.tile:hover .tile-thumb img { transform: scale(1.04); }
+
+.tile-title {
+  display: block;
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.tile-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+/* Text and tiles fade in as they rise from the bottom of the screen and fade out as they leave at the top (set from v2.js) */
+[data-fade] { will-change: opacity, transform; }
+/* the intro text's dots: a screen-sized layer that sits over the text and under the work section */
+.dust {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.dust-text { }
+html.chat-mode .dust { display: none; }
+
+
+
+/* ---------- Footer ---------- */
+.v2-footer {
+  position: relative;
+  z-index: 3;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px var(--gutter) 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-faint);
+  border-top: 1px solid var(--line);
+}
+.v2-footer { background: var(--bg); }
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .v2-header { padding-top: 22px; }
+  .v2-nav { gap: 20px; }
+
+
+  .year-block { grid-template-columns: 1fr; padding: 32px 0 56px; gap: 24px; }
+  .year-label { position: static; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tile-thumb { border-radius: 24px; }   /* the tiles are small on a phone, so a smaller corner */
+  .tile-title { font-size: 15px; }
+  .tile-sub { font-size: 13px; }
+}
+
+/* ---------- No WebGL, or the cloud could not start: a plain stacked page ---------- */
+.no-cloud .stage { height: auto; }
+.no-cloud .stage-sticky {
+  position: static;
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  padding: 120px var(--gutter) 80px;
+}
+.no-cloud .hero,
+.no-cloud .scroll-hint {
+  position: static;
+  opacity: 1;
+  transform: none;
+  padding: 0;
+  width: min(480px, 100%);
+}
+.no-cloud .about { mix-blend-mode: normal; }
+.no-cloud .about-lead { color: var(--text); }
+.no-cloud .about { margin: 0 auto; padding: 0 var(--gutter) 80px; width: min(560px, 100%); }
+.no-cloud .work { margin-top: 0; }
+.no-cloud .scroll-hint { display: none; }
+.no-cloud .fallback-photo { display: block; width: min(360px, 70vw); height: auto; }
+.fallback-photo { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero > *, .scroll-hint > * { animation: none; }
+  .mouse i { animation: none; opacity: 0.7; transform: none; }
+}
+
+/* ---------- Chat mode (the assistant opened from "Ask me") ---------- */
+html.chat-mode .v2 .shell,
+html.chat-mode .shell {
+  max-width: 576px;
+  margin: 0 auto;
+  padding: 0 24px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+html.chat-mode .v2-header,
+html.chat-mode .v2-header.is-solid {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  justify-content: flex-start;
+  margin-bottom: 40px;
+}
+html.chat-mode .v2-nav { display: none; }
+/* Close hangs a few pixels below the header's edge; keep it above the header's soft fade so it isn't clipped */
+.chat-exit { color: var(--text-dim); position: absolute; z-index: 2; }
+
+/* ---------- Squircles (home page only; the shared ones are in v2-shapes.css) ---------- */
+.tile-thumb, a:focus-visible, .v2-ask:focus-visible {
+  corner-shape: superellipse(1.6);   /* see v2-shapes.css */
+}
+
+
