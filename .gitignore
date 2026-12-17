@@ -1,1 +1,9 @@
 .DS_Store
+node_modules/
+*.log
+*.bak
+
+# Voice assistant ("Talk to my assistant"): in progress, not released
+tools/
+assets/js/voice.js
+assets/js/vendor/nuance-sdk.js
