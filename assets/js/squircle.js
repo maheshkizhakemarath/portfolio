@@ -49,11 +49,17 @@
     return "M" + pts.map(function (p) { return p[0].toFixed(2) + " " + p[1].toFixed(2); }).join("L") + "Z";
   }
 
+  // How opaque a computed colour is. Browsers write colours made with color-mix() as "color(srgb r g b / a)" instead
+  // of rgb(), so every common form is handled here: rgb()/rgba() (comma or space), color(), "transparent".
+  // (Reading those as fully transparent once left the password field with no fill and no border on iPhones.)
   function alpha(color) {
-    var m = String(color).match(/rgba?\(([^)]+)\)/);
-    if (!m) return 0;
-    var p = m[1].split(/[ ,/]+/).filter(Boolean);
-    return p.length > 3 ? parseFloat(p[3]) : 1;
+    var s = String(color).trim().toLowerCase();
+    if (!s || s === "transparent") return 0;
+    var m = s.match(/\/\s*([\d.]+)(%?)\s*\)\s*$/);              // "... / 0.5)" or "... / 50%)"
+    if (m) { var a = parseFloat(m[1]); return m[2] ? a / 100 : a; }
+    m = s.match(/^rgba?\(([^)]+)\)$/);
+    if (m) { var p = m[1].split(/[ ,]+/).filter(Boolean); return p.length > 3 ? parseFloat(p[3]) : 1; }
+    return 1;                                                    // any other opaque colour syntax
   }
 
   function image(w, h, R, bw, fill, ring, E) {

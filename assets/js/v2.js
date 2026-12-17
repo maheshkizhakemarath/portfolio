@@ -25,6 +25,7 @@
   ];
   var wordEls = [];
   var wordsEl = document.querySelector("[data-words]");
+  var wordTopPx = 0;   // where the words sit, in px from the top of the stage (set in onLayout)
 
   var ss = function (a, b, x) {
     var t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -141,7 +142,13 @@
           aboutEl.style.setProperty("--text-w", tw);
           // the gap under the portrait: once the portrait has formed (1.65 screens of scrolling), the intro starts this far below it
           aboutEl.style.setProperty("--about-top", Math.round(window.innerHeight * 1.65 + box.bottom + GAP_UNDER_PORTRAIT) + "px");
-          portraitBox = box; sizeRevLayer(); queueFades();
+          portraitBox = box;
+          // the words sit at 64% of the stage, but on a phone the intro rises into that spot before the last word is done,
+          // so there they sit just under the portrait instead (higher up = they clear the intro in time)
+          var stageH = wordsEl.getBoundingClientRect().height || window.innerHeight;
+          wordTopPx = Math.min(stageH * 0.64, box.bottom + 34);
+          wordsEl.style.setProperty("--word-top", wordTopPx.toFixed(0) + "px");
+          sizeRevLayer(); queueFades();
           // the paragraphs re-wrap when the column width changes, so their dots must be sampled again
           if (widthChanged) { clearTimeout(layoutDustTimer); layoutDustTimer = setTimeout(function () { buildDust(); queueFades(); }, 60); }
         },
@@ -478,16 +485,15 @@
   function updateFades() {
     fadeQueued = false;
     var vh = window.innerHeight;
-    var dusting = false;
     // The rotating words follow the (eased) dot animation, which can lag behind a fast scroll, so by themselves they
     // could still be on screen when the intro rises into their place. Tie them to the real scroll as well: they fade
-    // out as the first line of the intro approaches, and are gone before the two can overlap.
+    // out only as the first line of the intro closes in on them (and not before), and are gone before the two overlap.
     var introFirst = document.querySelector('[data-fade="about"]');
-    if (wordsEl && introFirst) {
-      var wr = wordsEl.getBoundingClientRect();
-      var wordY = wr.top + wr.height * 0.64;   // the words sit at 64% of the stage (see .word in v2.css)
-      wordsEl.style.opacity = ss(wordY + 110, wordY + 260, introFirst.getBoundingClientRect().top).toFixed(3);
+    if (wordsEl && introFirst && wordTopPx) {
+      var wordY = wordsEl.getBoundingClientRect().top + wordTopPx;
+      wordsEl.style.opacity = ss(wordY + 50, wordY + 190, introFirst.getBoundingClientRect().top).toFixed(3);
     }
+    var dusting = false;
     if (dustDirty) { dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
       tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, textDustCanvas.width, textDustCanvas.height); dustDirty = false; }
     dctx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);

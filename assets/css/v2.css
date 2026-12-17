@@ -213,7 +213,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 .word {
   position: absolute;
   left: 50%;
-  top: 64%;
+  top: var(--word-top, 64%);   /* set from v2.js so the words clear the intro on short screens */
   margin: 0;
   white-space: nowrap;
   font-size: clamp(26px, 2.4vw, 36px);   /* same as the name */
