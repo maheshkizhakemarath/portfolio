@@ -138,7 +138,6 @@
         // keep the text column slightly wider than the portrait
         onLayout: function (box) {
           var tw = Math.round(box.w * 1.4) + "px";
-          var widthChanged = aboutEl.style.getPropertyValue("--text-w") !== tw;
           aboutEl.style.setProperty("--text-w", tw);
           // the gap under the portrait: once the portrait has formed (1.65 screens of scrolling), the intro starts this far below it
           aboutEl.style.setProperty("--about-top", Math.round(window.innerHeight * 1.65 + box.bottom + GAP_UNDER_PORTRAIT) + "px");
@@ -149,8 +148,6 @@
           wordTopPx = Math.min(stageH * 0.64, box.bottom + 34);
           wordsEl.style.setProperty("--word-top", wordTopPx.toFixed(0) + "px");
           sizeRevLayer(); queueFades();
-          // the paragraphs re-wrap when the column width changes, so their dots must be sampled again
-          if (widthChanged) { clearTimeout(layoutDustTimer); layoutDustTimer = setTimeout(function () { buildDust(); queueFades(); }, 60); }
         },
         // The portrait settles centred in the upper part of the screen; the intro text rises below it.
         layout: function (narrow) {
@@ -345,141 +342,10 @@
     c.style.opacity = e.style.opacity;
   }
 
-  // ---- Intro text breaking up into dots ----
-  // As each intro paragraph leaves, the text fades while a copy of it, sampled into dots, comes apart and
-  // drifts up into the portrait. Scroll-driven, so it re-forms when you scroll back down.
-  var dustCanvas = document.createElement("canvas");
-  dustCanvas.className = "dust";
-  dustCanvas.setAttribute("aria-hidden", "true");
-  document.body.appendChild(dustCanvas);
-  var dctx = dustCanvas.getContext("2d");
-  // the dots that still look like text go on their own layer that inverts like the text (see v2.css)
-  var textDustCanvas = document.createElement("canvas");
-  textDustCanvas.className = "dust dust-text";
-  textDustCanvas.setAttribute("aria-hidden", "true");
-  document.body.appendChild(textDustCanvas);
-  var tctx = textDustCanvas.getContext("2d");
-  var dustDirty = false;
-  var dustDpr = 1;
-  var dustSets = [];   // { el, n, x, y, dx, dy, dl, sz, color }
-
-  function sizeDust() {
-    dustDpr = Math.min(window.devicePixelRatio || 1, 2);
-    dustCanvas.width = Math.round(window.innerWidth * dustDpr);
-    dustCanvas.height = Math.round(window.innerHeight * dustDpr);
-    textDustCanvas.width = dustCanvas.width;
-    textDustCanvas.height = dustCanvas.height;
-  }
-
-  var layoutDustTimer = 0, dustStale = false, dustFresh = false;
-  function buildDust() {
-    dustSets = [];
-    dustFresh = false;
-    if (reduceMotion) return;
-    var els = document.querySelectorAll('[data-fade="about"]');
-    Array.prototype.forEach.call(els, function (el) {
-      // sample the text where it really sits: the entrance slide (translateY) would otherwise shift the dots off the letters
-      var keepTransform = el.style.transform;
-      el.style.transform = "none";
-      var pr = el.getBoundingClientRect();
-      var w = Math.ceil(pr.width), h = Math.ceil(pr.height);
-      if (!w || !h) { el.style.transform = keepTransform; return; }
-      var cs = getComputedStyle(el);
-      var c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      var x = c.getContext("2d");
-      x.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-      x.fillStyle = "#fff";
-      x.textBaseline = "alphabetic";
-      var asc = x.measureText("M").fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.95;
-      // draw each character where the browser actually laid it out, so the dots sit exactly on the text
-      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      var range = document.createRange();
-      var node;
-      while ((node = walker.nextNode())) {
-        var t = node.nodeValue;
-        for (var k = 0; k < t.length; k++) {
-          if (/\s/.test(t[k])) continue;
-          range.setStart(node, k); range.setEnd(node, k + 1);
-          var rr = range.getClientRects()[0];
-          if (!rr) continue;
-          x.fillText(t[k], rr.left - pr.left, rr.top - pr.top + asc);
-        }
-      }
-      var d = x.getImageData(0, 0, w, h).data;
-      var step = 2, px = [];
-      for (var yy = 0; yy < h; yy += step) {
-        for (var xx = 0; xx < w; xx += step) {
-          if (d[(yy * w + xx) * 4 + 3] > 120) px.push(xx, yy);
-        }
-      }
-      var n = px.length / 2;
-      var set = { el: el, w: w, h: h, n: n, x: new Float32Array(n), y: new Float32Array(n), dx: new Float32Array(n), dy: new Float32Array(n),
-        dl: new Float32Array(n), sz: new Float32Array(n), spr: makeSprite((cs.color.match(/\d+(\.\d+)?/g) || [215, 215, 216]).slice(0, 3).join(",")) };
-      for (var i = 0; i < n; i++) {
-        set.x[i] = px[i * 2]; set.y[i] = px[i * 2 + 1];
-        set.dx[i] = (Math.random() - 0.5) * 120;
-        set.dy[i] = -(30 + Math.random() * 120);                     // drift upward, into the portrait
-        set.dl[i] = 0.55 * Math.random() + 0.45 * (px[i * 2] / w);   // breaks up left to right, with noise
-        set.sz[i] = 4 + Math.random() * 4.5;                          // size it grows to, like the cloud's dots
-      }
-      dustSets.push(set);
-      el.style.transform = keepTransform;
-    });
-  }
-
-  // soft round dot, like the points in the background cloud (full in the middle, feathered edge)
-  function makeSprite(rgb) {
-    var c = document.createElement("canvas");
-    c.width = c.height = 32;
-    var g = c.getContext("2d");
-    var grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grad.addColorStop(0, "rgba(" + rgb + ",1)");
-    grad.addColorStop(0.4, "rgba(" + rgb + ",1)");
-    grad.addColorStop(1, "rgba(" + rgb + ",0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 32, 32);
-    return c;
-  }
-  var CLOUD_RGB = "63,96,117";   // the background cloud's dot colour (#3f6075, from v2-theme.css)
-  var cloudSprite = makeSprite(CLOUD_RGB);
-
-  // The dots start out as the text (its colour, small) and, as they come apart, turn into the same
-  // soft gold, larger dots as the background cloud, then fade.
-  // Each row of text breaks up on its own as it passes the torso line L (R = how far above the line it takes to finish),
-  // so every line goes through the same stages whichever paragraph it is in.
-  var DISSOLVE_TEXT = false;   // off: the intro text stays whole as it scrolls (set true to bring back the break-up into dots)
-  function drawDust(set, L, R, rect) {
-    for (var i = 0; i < set.n; i++) {
-      var t = ss(L, L - R, rect.top + set.y[i]);
-      if (t <= 0) { // still below the line: it is still plain text, nothing to draw
-        continue;
-      }
-      var u = clamp01((t - set.dl[i] * 0.55) / 0.45);
-      var e = 1 - Math.pow(1 - u, 3);
-      var al = 1 - ss(0.35, 1, u);
-      if (al <= 0.02) continue;
-      var m = ss(0, 0.55, u);
-      var size = 2.2 + (set.sz[i] - 2.2) * m;
-      var cx = rect.left + set.x[i] + 1 + set.dx[i] * e, cy = rect.top + set.y[i] + 1 + set.dy[i] * e;
-      if (m < 0.98) {
-        tctx.globalAlpha = al * (1 - m);
-        tctx.drawImage(set.spr, cx - size / 2, cy - size / 2, size, size);
-      }
-      if (m > 0.02) {
-        dctx.globalAlpha = al * m;
-        dctx.drawImage(cloudSprite, cx - size / 2, cy - size / 2, size, size);
-      }
-    }
-  }
-
-  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
-
   function collectFades() {
     buildRev();
     fadeEls = Array.prototype.slice.call(document.querySelectorAll("[data-fade]"));
     updateFades();
-    buildDust();
   }
 
   function updateFades() {
@@ -493,11 +359,6 @@
       var wordY = wordsEl.getBoundingClientRect().top + wordTopPx;
       wordsEl.style.opacity = ss(wordY + 50, wordY + 190, introFirst.getBoundingClientRect().top).toFixed(3);
     }
-    var dusting = false;
-    if (dustDirty) { dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
-      tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, textDustCanvas.width, textDustCanvas.height); dustDirty = false; }
-    dctx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);
-    tctx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);
     if (portraitBox) {
       // same line the photo itself is cut along (see dot-portrait.js: the dissolve band is 1.1 of the 3.7-unit portrait height)
       revCut = Math.min(portraitBox.h, dissolveAmount() * (1 + 1.1 / 3.7) * portraitBox.h);
@@ -511,37 +372,8 @@
       var mid = r.top + r.height / 2;
       var inn = ss(vh * 1.02, vh * 0.86, mid);
       var isAbout = e.getAttribute("data-fade") === "about";
-      // the intro text breaks into dots as it rises over the portrait, row by row, each row as it reaches the torso;
-      // everything else fades at the very top
       var o;
-      if (isAbout && DISSOLVE_TEXT) {
-        // the torso line: the collar, a little over halfway down the portrait. A row dissolves over the next R pixels above it, so the lines go one after the other, paragraph after paragraph.
-        var L = portraitBox ? portraitBox.top + portraitBox.h * 0.55 : vh * 0.45;
-        var R = vh * 0.12;
-        o = inn;
-        var gone = r.bottom < L - R * 0.3;        // every row is already dots
-        var started = r.top < L;                  // the first row has reached the line
-        if (gone) o = 0;
-        // the real letters give way (fast) just above the line, while the dots take over
-        var maskCss = "";
-        if (started && !gone) {
-          var yl = L - r.top;
-          maskCss = "linear-gradient(to bottom, transparent " + (yl - R * 0.3).toFixed(1) + "px, #000 " + yl.toFixed(1) + "px)";
-        }
-        e.style.webkitMaskImage = maskCss; e.style.maskImage = maskCss;
-        if (started && r.bottom > L - R) {
-          for (var k = 0; k < dustSets.length; k++) {
-            if (dustSets[k].el === e) {
-              // dots sampled long before the text arrived can sit slightly off the letters: sample once more right as it starts to break up
-              if (!dustFresh) { dustFresh = true; var keepFresh = true; buildDust(); dustFresh = keepFresh; queueFades(); k = dustSets.length; continue; }
-              // the dots were sampled from a different wrap or size of this paragraph: sample again instead of drawing a ghost copy
-              if (Math.abs(r.width - dustSets[k].w) > 1.5 || Math.abs(r.height - dustSets[k].h) > 1.5) {
-                if (!dustStale) { dustStale = true; setTimeout(function () { dustStale = false; buildDust(); queueFades(); }, 30); }
-              } else { drawDust(dustSets[k], L, R, r); dusting = true; }
-            }
-          }
-        }
-      } else if (isAbout) {
+      if (isAbout) {
         // the intro stays fully visible while it is rising through the upper part of the screen, and only fades once its top passes about a sixth of the way down, just above the header
         o = inn * (1 - ss(vh * 0.16, vh * 0.02, r.top));
         e.style.opacity = o.toFixed(3);       // (set before the copy reads it)
@@ -552,9 +384,6 @@
       e.style.opacity = o.toFixed(3);
       e.style.transform = "translateY(" + ((1 - inn) * 24).toFixed(1) + "px)";
     }
-    dctx.globalAlpha = 1;
-    tctx.globalAlpha = 1;
-    dustDirty = dusting;
   }
 
   function queueFades() {
@@ -562,24 +391,10 @@
   }
   window.addEventListener("scroll", queueFades, { passive: true });
   // restored from the browser's back/forward cache: lay the page out again from where it now is
-  window.addEventListener("pageshow", function (e) { if (e.persisted) { sizeDust(); buildDust(); queueFades(); } });
-  var dustTimer = 0;
-  window.addEventListener("resize", function () {
-    sizeRevLayer();
-    sizeDust();
-    clearTimeout(dustTimer);
-    dustTimer = setTimeout(function () { buildDust(); queueFades(); }, 200);
-    queueFades();
-  });
-  sizeDust();
-  // sample the text again whenever a font finishes loading (fonts.ready can resolve before Geist is even requested,
-  // which left dots shaped by the fallback font sitting beside the real text)
-  if (document.fonts) {
-    var refont = function () { clearTimeout(dustTimer); dustTimer = setTimeout(function () { buildDust(); queueFades(); }, 60); };
-    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refont);
-    if (document.fonts.load) document.fonts.load("450 16px Geist").then(refont, function () {});
-    if (document.fonts.ready) document.fonts.ready.then(refont);
-  }
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { sizeRevLayer(); queueFades(); } });
+  window.addEventListener("resize", function () { sizeRevLayer(); queueFades(); });
+  // the text re-wraps once Geist has loaded
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFades);
 
   var header = document.querySelector(".v2-header");
   function syncHeader() {

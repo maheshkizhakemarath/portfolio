@@ -1,13 +1,11 @@
 /* =========================================================
    Mahesh Marath — Portfolio, Version 2: the shared palette.
-   Loaded by the landing page (v2.html) and by every project page, so they all use the same
+   Loaded by the landing page (index.html) and by every project page, so they all use the same
    background, text colours and borders. Everything is derived from two colours (--bg and --text)
    so changing the look means changing those two plus a few flags. The colour is Nordic fjord blue.
    Font: Geist (declared in styles.css), 450 weight, -0.025em tracking: already shared by both.
    ========================================================= */
-:root,
-[data-theme="dark"],
-[data-theme="light"] {
+:root {
   /* the palette: Nordic fjord blue, a dusty blue-grey, with near-black navy text */
   --bg: #8da5b4;
   --text: #0b1a23;

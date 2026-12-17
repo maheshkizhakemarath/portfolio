@@ -40,29 +40,13 @@
   --status-red: #d9534f;
   --status-blue: #4472ff;
 
-  /* Deliberately NOT redefined under [data-theme="dark"] — real photos and
-     screenshots (mostly white UI/product shots) get a fixed light mat
-     instead of following the page theme, so a dark card background doesn't
-     clash with (or make transparent-PNG content on) a white-background
-     image illegible. */
+  /* Real photos and screenshots (mostly white UI/product shots) get a fixed light mat, so a
+     tinted card background never clashes with white-background images. */
   --photo-card-bg: oklch(0.985 0.003 85);
 
   --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --bg: oklch(0.185 0.003 75);
-  --bg-card: oklch(0.225 0.003 75);
-  --chat-reply-bg: oklch(0.25 0.003 75);
-  --text-primary: oklch(0.93 0.003 85);
-  --text-secondary: oklch(0.64 0.005 80);
-  --text-tertiary: oklch(0.64 0.005 80);
-  --border: oklch(1 0 0 / 10%);
-  --border-strong: oklch(0.93 0.003 85);
-  --overlay: rgba(0, 0, 0, 0.65);
-  color-scheme: dark;
 }
 
 /* ---------- Reset ---------- */
@@ -203,75 +187,11 @@ html.is-ready .column > :nth-child(5) { animation-delay: 0.24s; }
   fill: var(--text-primary);
 }
 
-/* ---------- Typography ---------- */
-/* Shrink-wraps to whichever line (name or role) renders wider, so the
-   portrait's gap below is measured from the true edge of the text block
-   rather than just the (usually shorter) name line. */
-.hero-text {
-  position: relative;
-  display: inline-block;
-}
-
-.name-trigger {
-  display: inline-block;
-}
-
 .name {
   font-size: 16px;
   font-weight: 500;
   margin: 0;
   color: var(--text-primary);
-}
-
-/* Hidden entirely by default — only devices with real mouse hover (not
-   touch) get the reveal-on-hover portrait, per the "disable on mobile"
-   requirement, rather than just suppressing the hover effect there. */
-.name-portrait {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .name-portrait {
-    display: block;
-    position: absolute;
-    /* Aligns the portrait's top edge with the logo's top edge, rather
-       than centering it on the name line. */
-    top: -60.5px;
-    left: calc(100% + 130px);
-    width: 140px;
-    height: 140px;
-    max-width: none;
-    object-fit: cover;
-    border-radius: 10px;
-    opacity: 0;
-    pointer-events: none;
-    transform: scale(0.96);
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    z-index: 5;
-  }
-
-  /* Two stacked images, same position — only one is ever shown, picked by
-     theme (the dark version has a black background painted into the
-     artwork itself, so it needs the dark page behind it, and vice versa). */
-  .name-portrait--dark {
-    display: none;
-  }
-
-  [data-theme="dark"] .name-portrait--light {
-    display: none;
-  }
-
-  [data-theme="dark"] .name-portrait--dark {
-    display: block;
-  }
-
-  /* Sibling combinator (not a descendant selector) so hovering .role,
-     which sits between the trigger and the portrait in the markup,
-     can never match — only .name-trigger itself can. */
-  .name-trigger:hover ~ .name-portrait {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 .role {
@@ -280,39 +200,8 @@ html.is-ready .column > :nth-child(5) { animation-delay: 0.24s; }
   margin: 0;
 }
 
-.hero-block {
-  margin: 0;
-}
-
 .section {
   margin-top: 56px;
-}
-
-.section-title {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-primary);
-  margin: 0 0 16px;
-}
-
-.section-body {
-  margin-top: 0;
-}
-
-.section-body p + p {
-  margin-top: 4px;
-}
-
-.section-body p {
-  color: var(--text-secondary);
-}
-
-.link-list {
-  margin-top: 0;
-}
-
-.link-list li + li {
-  margin-top: 8px;
 }
 
 .text-link {
@@ -346,30 +235,6 @@ html.is-ready .column > :nth-child(5) { animation-delay: 0.24s; }
   .site-footer {
     padding-top: 64px;
   }
-}
-
-.theme-toggle {
-  display: inline-flex;
-  gap: 10px;
-}
-
-.theme-toggle button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  color: var(--text-tertiary);
-}
-
-.theme-toggle button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.theme-toggle button[aria-pressed="true"] {
-  color: var(--text-primary);
 }
 
 /* =========================================================
@@ -1282,17 +1147,6 @@ body.admin-modal-open {
   height: 18px;
 }
 
-.group-popover-card {
-  width: 100%;
-  max-width: 480px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 30px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
-  text-align: center;
-}
-
 .group-popover-label {
   font-size: 11px;
   font-weight: 600;
@@ -1431,18 +1285,6 @@ body.admin-modal-open {
 .group-popover-cta:hover {
   color: var(--link-hover);
   text-decoration-color: var(--link-hover);
-}
-
-.group-popover-cta-icon {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  color: inherit;
-}
-
-/* ---------- "Or ask me anything" chat ---------- */
-.chat-cta-list {
-  margin-top: 8px;
 }
 
 .chat-cta-line {

@@ -46,9 +46,6 @@
     smoothBottom: false,     // true: the photo's bottom edge fades out cleanly instead of breaking into grainy dots
     light: false,            // set true on a light page: the cursor glow darkens the dots instead of brightening them
     hover: 'tilt',
-    sticker: 0,              // 0 = off; otherwise the width (as a share of the photo's height, ~0.03) of a die-cut border around the finished photo, like a sticker
-    stickerFold: 0.1,        // how far the bottom-right corner is folded back (0.1 = a small corner); only with sticker
-    stickerColor: '#faf6f0', // colour of that border
     hoverLift: 0,            // 0-1: how far the colours the cursor reveals are lightened toward cream (for dark pages)
     spread: 1,               // how far the starting cloud reaches: 1 fits the box, 2 runs well past its edges
     edgeFade: true,          // fade dots out near the box edges (turn off when the cloud should bleed off-screen)
@@ -117,7 +114,7 @@
     // A small copy of the photo drives the dots: alpha = silhouette, brightness = how densely dots land.
     const small = (im, h) => { const c = document.createElement('canvas'); c.height = h; c.width = Math.round(im.width * h / im.height); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; };
 
-    let photo = null, shadow = null, flap = null, keyTex = null;
+    let photo = null, keyTex = null;
     const group = new T.Group(); scene.add(group);
 
     // The real photo sits sharp at rest. On scroll it peels away pixel by pixel; each pixel becomes a dot of the same colour at the same spot.
@@ -145,37 +142,15 @@
       for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const v = Math.round(key[y * cw + x] * 255), o4 = ((ch - 1 - y) * cw + x) * 4; kd[o4] = kd[o4 + 1] = kd[o4 + 2] = v; kd[o4 + 3] = 255; }
       keyTex = new T.DataTexture(kd, cw, ch, T.RGBAFormat); keyTex.needsUpdate = true;
       const tex = t => { const x = new T.Texture(t); x.needsUpdate = true; x.minFilter = T.LinearFilter; x.generateMipmaps = false; return x; };
-      // Sticker bits shared by the photo, its border and the folded corner (all work in the photo's own uv space)
-      const asp = cw / ch, fd = o.stickerFold, fn = [0.7619, -0.6477];
-      const foldU = { uAsp: { value: asp }, uFoldN: { value: new T.Vector2(fn[0], fn[1]) }, uFoldP: { value: new T.Vector2(asp - fn[0] * fd, -fn[1] * fd) } };
-      const STK = `
-        uniform float uAsp; uniform vec2 uFoldN, uFoldP;
-        float foldD(vec2 p){ return dot(vec2(p.x * uAsp, p.y) - uFoldP, uFoldN); }
-        float sk(vec2 p){ return clamp(1. + .34 * sin(p.x * 7. + 1.3 * sin(p.y * 5. + .6)) + .24 * sin(p.y * 11. + 2.1 + p.x * 3.), .45, 1.5); }
-        float crease(vec2 q, vec2 O, vec2 t, float len, float amp){
-          vec2 nn = vec2(-t.y, t.x), r = q - O; float u = dot(r, t);
-          float l = dot(r, nn) + .011 * sin(u * 23.), v = l / .009;
-          return amp * exp(-pow(u / len, 2.)) * (exp(-pow(v - 1.2, 2.)) - exp(-pow(v + 1.2, 2.)));
-        }
-        float wr(vec2 p){
-          vec2 q = vec2(p.x * uAsp, p.y);
-          return crease(q, vec2(uAsp * .72, .17), normalize(vec2(.95, .3)), .22, .9)
-               + crease(q, vec2(uAsp * .28, .11), normalize(vec2(1., -.28)), .17, .7)
-               + crease(q, vec2(uAsp * .64, .045), normalize(vec2(.5, .85)), .13, 1.);
-        }
-        float curl(float d){ return exp(-pow((d + .035) / .03, 2.)) * step(d, 0.); }   // a lifted sheen where the corner bends
-      `;
       const ec = hex(o.edgeColor);
       const pm = new T.ShaderMaterial({
         transparent: true, depthWrite: false,
-        uniforms: { map: { value: tex(pIm) }, keyT: { value: keyTex }, uCut: { value: -0.1 }, uDisV: { value: 2 }, uBot: { value: o.bottomFade }, uSmooth: { value: o.smoothBottom ? 1 : 0 }, uEdge: { value: new T.Vector3(ec[0], ec[1], ec[2]) }, uFold: { value: o.sticker > 0 ? 1 : 0 }, uAsp: foldU.uAsp, uFoldN: foldU.uFoldN, uFoldP: foldU.uFoldP },
+        uniforms: { map: { value: tex(pIm) }, keyT: { value: keyTex }, uCut: { value: -0.1 }, uDisV: { value: 2 }, uBot: { value: o.bottomFade }, uSmooth: { value: o.smoothBottom ? 1 : 0 }, uEdge: { value: new T.Vector3(ec[0], ec[1], ec[2]) } },
         vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
         fragmentShader: `
-          uniform sampler2D map, keyT; uniform float uCut, uBot, uSmooth, uDisV, uFold; uniform vec3 uEdge; varying vec2 vUv;
-          ${STK}
+          uniform sampler2D map, keyT; uniform float uCut, uBot, uSmooth, uDisV; uniform vec3 uEdge; varying vec2 vUv;
           void main(){
             if (vUv.y > uDisV) discard;   // the head has already come apart into dots
-            float fdd = foldD(vUv); if (uFold > .5 && fdd > 0.) discard;   // the folded-over corner
             vec4 ph = texture2D(map, vUv); float a = ph.a; if (a < 0.004) discard;
             float g = fract(sin(dot(floor(vUv*vec2(420.,455.)), vec2(12.9898,78.233)))*43758.5453);
             float bf = uBot > 0.0001 ? smoothstep(0.0, uBot, vUv.y) : 1.0;   // bottomFade 0 = a clean, straight cut
@@ -185,57 +160,11 @@
             vec3 c = ph.rgb;
             float edge = (1. - smoothstep(uCut, uCut + 0.035, k)) * step(0.0, uCut);
             c = mix(c, uEdge, edge*0.85);
-            if (uFold > .5) { float wv = wr(vUv); c = c * (1. + .14 * wv + .09 * curl(fdd)) + .06 * wv; }
             gl_FragColor = vec4(c, a);
           }`
       });
       photo = new T.Mesh(new T.PlaneGeometry(cw * sc, ch * sc), pm); photo.renderOrder = -1;
       group.add(photo);
-      if (o.sticker > 0) {
-        // The sticker: a die-cut border (the photo's silhouette grown by a fixed, slightly uneven width), plus a corner folded back over it showing the paper backing.
-        const w = o.sticker, pad = w * 1.6, sc2 = hex(o.stickerColor);
-        const U = { map: pm.uniforms.map, uSh: { value: 0 }, uRad: { value: w }, uCol: { value: new T.Vector3(sc2[0], sc2[1], sc2[2]) }, uPad: { value: new T.Vector2(pad / asp, pad) }, uAsp: foldU.uAsp, uFoldN: foldU.uFoldN, uFoldP: foldU.uFoldP };
-        const vs = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
-        const COVER = `
-          uniform sampler2D map; uniform float uSh, uRad; uniform vec2 uPad; uniform vec3 uCol; varying vec2 vUv;
-          ${STK}
-          float at(vec2 q){ return texture2D(map, clamp(q, 0., 1.)).a * step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.); }
-          float cover(vec2 p){
-            float m = at(p), R = uRad * sk(p);
-            for (int j = 1; j <= 3; j++) {
-              float r = R * float(j) / 3.;
-              for (int i = 0; i < 48; i++) {
-                float th = (float(i) + .5 * float(j)) * 0.1309;
-                m = max(m, at(p + vec2(cos(th) / uAsp, sin(th)) * r));
-              }
-            }
-            return smoothstep(.25, .75, m);
-          }`;
-        const mk = (frag, order) => {
-          const sm = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: vs, fragmentShader: COVER + frag });
-          const m = new T.Mesh(new T.PlaneGeometry(cw * sc * (1 + 2 * pad / asp), ch * sc * (1 + 2 * pad)), sm); m.renderOrder = order; m.visible = false; group.add(m); return m;
-        };
-        shadow = mk(`
-          void main(){
-            vec2 p = (vUv - .5) * (1. + 2. * uPad) + .5;
-            float d = foldD(p); if (d > 0.) discard;
-            float a = cover(p) * uSh; if (a < .003) discard;
-            vec3 c = uCol * (1. + 1.4 * (.12 * wr(p) + .09 * curl(d)));
-            gl_FragColor = vec4(c, a);
-          }`, -2);
-        flap = mk(`
-          void main(){
-            vec2 p = (vUv - .5) * (1. + 2. * uPad) + .5;
-            float d = foldD(p); if (d > 0.) discard;
-            vec2 q = vec2(p.x * uAsp, p.y) - 2. * d * uFoldN;                // where this bit of the flap came from
-            vec2 pr = vec2(q.x / uAsp, q.y);
-            float a = cover(pr) * uSh; if (a < .003) discard;
-            float k = smoothstep(0., .14, -d);
-            vec3 c = vec3(.965, .945, .89) * (.86 + .14 * k);                // the paper backing, a touch darker at the crease
-            c += .05 * smoothstep(.02, .0, -d) ;
-            gl_FragColor = vec4(c, a);
-          }`, 1);
-      }
       faceW = cw * sc;
       return out;
     }
@@ -373,8 +302,7 @@
       { const d = o.dissolve && a < 0.02 ? clamp01(o.dissolve()) : 0;
         const y = d > 0 ? 1.85 - d * (3.7 + mat.uniforms.uDisBand.value) : 99;
         mat.uniforms.uDisY.value = y;
-        if (photo) photo.material.uniforms.uDisV.value = d > 0 ? 0.5 + y / 3.7 : 2;
-        if (shadow) { const sh = (o.sticker > 0 ? 1 : 0) * (1 - ss(0.0, 0.12, a)) * (1 - ss(0.0, 0.1, d)); shadow.material.uniforms.uSh.value = sh; shadow.visible = sh > 0.003; flap.visible = shadow.visible; } }
+        if (photo) photo.material.uniforms.uDisV.value = d > 0 ? 0.5 + y / 3.7 : 2; }
       group.rotation.x = (tilt * mouse.y * 0.25 + (reduce ? 0 : Math.sin(t * 0.2) * 0.06)) * (1 - flat);
       mat.uniforms.uTime.value = reduce ? 0 : t;
       mat.uniforms.uSize.value = (o.dotSize === 'auto' ? (narrow ? 15 : 14) : o.dotSize) * o.dotScale;

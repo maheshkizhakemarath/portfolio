@@ -1,6 +1,6 @@
 /* =========================================================
    Mahesh Marath — Portfolio, Version 2: shared rounded shapes.
-   Loaded by the landing page (v2.html) and by every project page, after styles.css, so the whole site
+   Loaded by the landing page (index.html) and by every project page, after styles.css, so the whole site
    uses the same corners.
 
    One curve everywhere, drawn with the browser's `corner-shape` where it exists: superellipse(1.6), which sits between a circle
@@ -39,13 +39,12 @@
 /* ---------- Project pages: screenshots, embeds, the lightbox and the group popover ---------- */
 .case-embed, .case-shot, .case-shot img,
 .lightbox-card, .lightbox-card img,
-.group-popover-card, .group-popover-layer, .group-popover-layer img,
+.group-popover-layer, .group-popover-layer img,
 .voice-stage { corner-shape: superellipse(1.6); }
 .case-embed, .case-shot { border-radius: 28px; }
 .case-shot img { border-radius: 16px; }
 .lightbox-card { border-radius: 44px; }
 .lightbox-card img { border-radius: 20px; }
-.group-popover-card { border-radius: 44px; }
 .group-popover-layer { border-radius: 28px; }
 .group-popover-layer img { border-radius: 20px; }
 .voice-stage { border-radius: 36px; }
@@ -103,7 +102,7 @@
   :is(.v2, body) .chat-fit-text { border-radius: 20px; }
   .case-embed, .case-shot { border-radius: 20px; }
   .case-shot img { border-radius: 12px; }
-  .lightbox-card, .group-popover-card { border-radius: 30px; }
+  .lightbox-card { border-radius: 30px; }
   .group-popover-layer { border-radius: 22px; }
   .group-popover-layer img { border-radius: 14px; }
   .voice-stage { border-radius: 28px; }
