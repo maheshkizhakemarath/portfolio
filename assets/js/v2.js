@@ -479,6 +479,15 @@
     fadeQueued = false;
     var vh = window.innerHeight;
     var dusting = false;
+    // The rotating words follow the (eased) dot animation, which can lag behind a fast scroll, so by themselves they
+    // could still be on screen when the intro rises into their place. Tie them to the real scroll as well: they fade
+    // out as the first line of the intro approaches, and are gone before the two can overlap.
+    var introFirst = document.querySelector('[data-fade="about"]');
+    if (wordsEl && introFirst) {
+      var wr = wordsEl.getBoundingClientRect();
+      var wordY = wr.top + wr.height * 0.64;   // the words sit at 64% of the stage (see .word in v2.css)
+      wordsEl.style.opacity = ss(wordY + 110, wordY + 260, introFirst.getBoundingClientRect().top).toFixed(3);
+    }
     if (dustDirty) { dctx.setTransform(1, 0, 0, 1, 0, 0); dctx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
       tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, textDustCanvas.width, textDustCanvas.height); dustDirty = false; }
     dctx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);
