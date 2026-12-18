@@ -251,9 +251,11 @@
             var cover = c.coverImage ? c.coverImage.replace(/^\.\.\//, "") : "";
             return (
               '<li data-fade><a class="tile" href="case-studies/view.html?slug=' + encodeURIComponent(c.slug) + '">' +
-              '<span class="tile-thumb">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" />' : "") + "</span>" +
-              '<span class="tile-title">' + esc(c.navTitle || c.title) + "</span>" +
-              (c.subtitle ? '<span class="tile-sub">' + esc(c.subtitle) + "</span>" : "") +
+              '<span class="tile-thumb">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" />' : "") +
+              '<span class="tile-veil"><span><span class="tile-title">' + esc(c.navTitle || c.title) + "</span>" +
+              (c.subtitle ? '<span class="tile-sub">' + esc(c.subtitle) + "</span>" : "") + "</span>" +
+              '<span class="tile-foot"><span class="tile-go">View project <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.3 8h9.4M8 3.3 12.7 8 8 12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+              (n.years ? '<span class="tile-tag">' + esc(n.years) + "</span>" : "") + "</span></span></span>" +
               "</a></li>"
             );
           })

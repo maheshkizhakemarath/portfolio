@@ -104,7 +104,7 @@ async function run(engineName, vpName, viewport, isMobile) {
     return { n: document.querySelectorAll(".tile").length, radius: c.borderRadius, shape: c.cornerShape, href: document.querySelector(".tile").getAttribute("href") };
   });
   rec(E, V, "work tiles render", tiles.n > 0, `tiles=${tiles.n} radius=${tiles.radius} shape=${tiles.shape}`);
-  rec(E, V, "tile radius is smaller on phones", E === "firefox" ? true : (V === "phone" ? tiles.radius === "24px" : tiles.radius === "40px"), tiles.radius + (E === "firefox" ? " (drawn by the fallback script)" : ""));
+  rec(E, V, "tile radius is smaller on phones", E === "firefox" ? true : (V === "phone" ? tiles.radius === "28px" : tiles.radius === "32px"), tiles.radius + (E === "firefox" ? " (drawn by the fallback script)" : ""));
   await page.screenshot({ path: `${OUT}/${tag}-5-work.png` });
 
   // ---------- Chat ----------
