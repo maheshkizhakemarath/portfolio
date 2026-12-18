@@ -354,6 +354,10 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   background: var(--bg-raised);
   box-shadow: 0 0 0 1px var(--line);
 }
+/* a cover with a known shape (coverAspect in the data): the card is exactly that shape, so nothing is cropped */
+@media (min-width: 601px) {
+  .tile-thumb--ratio { height: auto; aspect-ratio: var(--cover-aspect); }
+}
 .tile-thumb picture { display: block; height: 100%; }
 .tile-thumb img {
   display: block;
