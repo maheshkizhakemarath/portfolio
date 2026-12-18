@@ -416,8 +416,11 @@
       history.pop();
       bubble.classList.remove("is-typing");
       bubble.classList.add("chat-msg--error");
+      // On a local preview the assistant's server refuses the request on purpose (it only answers maheshmarath.com), so say so
+      var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
       bubble.textContent =
-        (err && err.userMessage) || "Sorry, I couldn't reach the assistant just now. Please try again.";
+        (err && err.userMessage) ||
+        (local ? "The assistant only answers on maheshmarath.com, so it can't reply to this local preview." : "Sorry, I couldn't reach the assistant just now. Please try again.");
     } finally {
       setPending(false);
       renderSuggestions();
