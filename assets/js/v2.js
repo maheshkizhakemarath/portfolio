@@ -243,7 +243,7 @@
       document.querySelector("[data-about-body]").innerHTML = paras
         .map(function (t, i) {
           // keep a lone "I" with the word after it, and never leave a single word alone on the last line
-          t = t.replace(/\bI /g, "I\u00a0").replace(/ (\S+)$/, "\u00a0$1");
+          t = t.replace(/\bI /g, "I\u00a0").replace(/(\S) (\d)/g, "$1\u00a0$2").replace(/ (\S+)$/, "\u00a0$1");   // no line ends on "I", a number stays with its word ("Web 2.0"), the last word keeps company
           return '<p data-fade="about" class="about-lead">' + linkify(t).replace(/\n/g, "<br>") + "</p>"; })
         .join("");
     }

@@ -167,8 +167,8 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 .about {
   position: relative;
   z-index: 2;
-  /* a little wider than the portrait (v2.js sets --text-w from the portrait's width) */
-  width: min(var(--text-w, 560px), calc(100% - 2 * var(--gutter)));
+  /* wider than the portrait (v2.js sets --text-w from the portrait's width; the work cards use it too, so the multiplier is here only) */
+  width: min(calc(var(--text-w, 560px) * 1.3), calc(100% - 2 * var(--gutter)));
   margin: 245vh auto 0;
   margin-top: var(--about-top, 245svh);   /* v2.js sets this from the portrait's size */
   /* the portrait stays pinned while the text rises over it and dissolves; the work then slides up over both */
