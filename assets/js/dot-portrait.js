@@ -33,7 +33,7 @@
     dotSize: 'auto',         // 'auto' = 14 (15 on phones)
     dotScale: 1,             // multiplies the dot diameter (0.7 = 30% smaller)
     fit: 0.86,               // how much of the box height the finished portrait fills
-    smoothing: 5,            // how quickly it follows the scroll; higher = snappier
+    smoothing: 5,            // how quickly it follows the scroll; higher = snappier (it speeds up by itself when it is far behind)
 
     // Scroll mapping: returns 0 when the box starts to enter the screen and 1 when it has
     // "arrived". Default: 1 once the middle of the box reaches the middle of the screen.
@@ -60,6 +60,7 @@
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const clamp01 = v => Math.min(1, Math.max(0, v));
+  const CATCH_UP = 14;   // how much faster it follows when it is a whole screen of progress behind (1 = no change)
 
   function loadPhoto(src) {
     return new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
@@ -322,7 +323,10 @@
       try {
         const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 1 / 60; prev = now;
         const tgt = target();
-        cur += (tgt - cur) * (reduceMQ.matches ? 1 : Math.min(1, dt * o.smoothing));
+        // Follow the scroll gently when it is slow, but catch up fast when the page has jumped far ahead (a flick, a scrollbar drag,
+        // a jump to an anchor): the further behind, the quicker. Otherwise the gathering and dissolving play out late, over text that has already gone by.
+        const gap = Math.abs(tgt - cur);
+        cur += (tgt - cur) * (reduceMQ.matches ? 1 : Math.min(1, dt * o.smoothing * (1 + CATCH_UP * gap)));
         // while the GPU has taken the drawing surface away there is nothing to draw: wait for it to come back (see below)
         if (!gl.isContextLost()) {
           frame(cur, (now - t0) / 1000);
