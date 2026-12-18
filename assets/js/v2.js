@@ -155,6 +155,7 @@
         onLayout: function (box) {
           var tw = Math.round(box.w * 1.4) + "px";
           aboutEl.style.setProperty("--text-w", tw);
+          document.documentElement.style.setProperty("--text-w", tw);   // the work cards use it too (20px wider than the intro)
           // the gap under the portrait: once the portrait has formed (0.15 + FORM_LEN screens of scrolling) and been held (WORD_HOLD), the intro starts this far below it
           aboutEl.style.setProperty("--about-top", Math.round(window.innerHeight * (0.15 + FORM_LEN + WORD_HOLD) + box.bottom + GAP_UNDER_PORTRAIT) + "px");
           portraitBox = box;
