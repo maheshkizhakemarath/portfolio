@@ -64,12 +64,22 @@
 .password-gate-form { gap: 10px; }
 .password-gate-form input,
 .password-gate-form button {
-  font-size: 16px;
-  padding: 13px 22px;
+  font-size: 17px;
+  line-height: 1.4;
+  padding: 15px 22px;
   border-radius: 999px;
   corner-shape: superellipse(1.6);
 }
-.password-gate-form button { padding: 13px 26px; }
+.password-gate-form button { padding: 15px 28px; }
+/* same field as the chat: its own lighter fill, the same outline, placeholder and focus */
+.password-gate-form input {
+  --field-bg: color-mix(in srgb, #fff 26%, var(--bg));
+  background: var(--field-bg);
+  border-color: color-mix(in srgb, var(--text) 22%, var(--bg));
+  color: var(--text);
+}
+.password-gate-form input::placeholder { font-size: 17px; color: color-mix(in srgb, var(--text) 42%, var(--field-bg)); opacity: 1; }
+.password-gate-form input:focus { border-color: color-mix(in srgb, var(--text) 60%, var(--bg)); }
 
 /* ---------- Admin (login, bar, editor panels) ---------- */
 .admin-modal, .admin-bar, .admin-toast, .admin-study-card, .admin-group-card, .admin-block,
