@@ -133,8 +133,27 @@
     portrait = null;
     startCloud();
   }
+  // The cloud's dot count, shape and spread are chosen once, when it is built, from the window's size (phone-sized, tall and narrow, or wide).
+  // If the window later changes kind (a device turned round, a window dragged wider) the cloud is built again for the new kind,
+  // or it would keep its phone-sized shape on a wide screen.
+  function cloudShape() {
+    var narrow = window.innerWidth < 760;
+    return (narrow ? "narrow" : "wide") + (narrow && window.innerHeight > window.innerWidth * 1.2 ? "-tall" : "");
+  }
+  var builtShape = "";
+  var reshapeTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(reshapeTimer);
+    reshapeTimer = setTimeout(function () {
+      if (!portrait || cloudShape() === builtShape) return;
+      try { portrait.destroy(); } catch (e) {}
+      portrait = null;
+      startCloud();
+    }, 300);
+  });
   function startCloud() {
     if (!window.DotPortrait || !hasWebGL()) return fallback();
+    builtShape = cloudShape();
     try {
       portrait = window.DotPortrait.mount(cloud, {
         photo: PORTRAIT,
