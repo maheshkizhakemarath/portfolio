@@ -263,7 +263,7 @@
           .join("");
         return (
           '<div class="year-block"><div class="year-label">' +
-          '<span class="year-org">Work @ ' + esc(n.org.replace(/^with the\s+/i, "")) + "</span>" +
+          '<span class="year-org">' + esc(n.org) + "</span>" +
           (n.years ? '<span class="year-years">' + esc(n.years) + "</span>" : "") + "</div>" +
           '<ul class="tiles">' + tiles + "</ul></div>"
         );
