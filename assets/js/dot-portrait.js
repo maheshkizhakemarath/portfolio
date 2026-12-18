@@ -304,7 +304,7 @@
         mat.uniforms.uDisY.value = y;
         if (photo) photo.material.uniforms.uDisV.value = d > 0 ? 0.5 + y / 3.7 : 2; }
       group.rotation.x = (tilt * mouse.y * 0.25 + (reduce ? 0 : Math.sin(t * 0.2) * 0.06)) * (1 - flat);
-      mat.uniforms.uTime.value = reduce ? 0 : t;
+      mat.uniforms.uTime.value = reduce ? 0 : t % (20 * Math.PI);   // the drift repeats exactly every 20*PI s, so the number never grows large enough to lose precision
       mat.uniforms.uSize.value = (o.dotSize === 'auto' ? (narrow ? 15 : 14) : o.dotSize) * o.dotScale;
       mat.uniforms.uAlpha.value = 0.92 * (o.fromAlpha + (1 - o.fromAlpha) * m);
       renderer.render(scene, camera);
@@ -317,12 +317,21 @@
     if (io) io.observe(el);
     function loop(now) {
       raf = 0; if (!alive) return;
-      const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 1 / 60; prev = now;
-      const tgt = target();
-      cur += (tgt - cur) * (reduceMQ.matches ? 1 : Math.min(1, dt * o.smoothing));
-      frame(cur, (now - t0) / 1000);
-      if (canvas.style.opacity === '0') canvas.style.opacity = '1';
-      if (visible) raf = requestAnimationFrame(loop);
+      try {
+        const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 1 / 60; prev = now;
+        const tgt = target();
+        cur += (tgt - cur) * (reduceMQ.matches ? 1 : Math.min(1, dt * o.smoothing));
+        // while the GPU has taken the drawing surface away there is nothing to draw: wait for it to come back (see below)
+        if (!gl.isContextLost()) {
+          frame(cur, (now - t0) / 1000);
+          if (canvas.style.opacity === '0') canvas.style.opacity = '1';
+        }
+      } catch (err) {
+        console.warn('DotPortrait: a frame failed, carrying on', err);
+      } finally {
+        // whatever happens in one frame, the next one is always scheduled (an error used to stop the animation for good)
+        if (alive && visible) raf = requestAnimationFrame(loop);
+      }
     }
     raf = requestAnimationFrame(loop);
     // Coming back to the page with the browser's back button can restore it from memory (bfcache), frozen mid-frame:
@@ -331,10 +340,23 @@
     addEventListener('pageshow', wake);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 
+    // After a long idle time (or memory pressure) the browser may take the GPU surface away: the dots vanish and the page stops
+    // animating. Give it a moment to hand it back; if it doesn't, ask the page to build the cloud again from scratch.
+    let lostTimer = 0;
+    const gl = renderer.getContext();
+    const giveUp = () => { lostTimer = 0; if (alive && gl.isContextLost() && o.onContextLost) o.onContextLost(); };
+    const checkContext = () => { if (alive && !lostTimer && gl.isContextLost()) lostTimer = setTimeout(giveUp, 600); };
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTimeout(lostTimer); lostTimer = setTimeout(giveUp, 1500); });
+    canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostTimer); lostTimer = 0; wake(); });
+    // coming back to the tab, or touching the page, is the moment to notice (the browser can drop the surface without telling us)
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkContext(); });
+    addEventListener('pageshow', checkContext);
+    addEventListener('scroll', checkContext, { passive: true });
+
     return {
       // change the cloud's dot colour and how far the cursor's reveal is lightened (used when the page palette changes)
       setColors(c) { if (c.dotColor) { const d = hex(c.dotColor); mat.uniforms.uDot.value.set(d[0], d[1], d[2]); } if (c.hoverLift != null) mat.uniforms.uLiftCol.value = c.hoverLift; },
-      destroy() { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('pointermove', onMove); removeEventListener('pageshow', wake); document.documentElement.removeEventListener('pointerleave', onLeave); canvas.remove(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); }
+      destroy() { alive = false; clearTimeout(lostTimer); cancelAnimationFrame(raf); if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('pointermove', onMove); removeEventListener('pageshow', wake); document.documentElement.removeEventListener('pointerleave', onLeave); canvas.remove(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); }
     };
   }
 

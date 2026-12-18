@@ -9,6 +9,7 @@ password-gated case studies rendered from `data/site.json`.
 scripts/serve.sh                      # preview at http://localhost:8090  (NEVER open the .html files directly: unstyled)
 node tests/site.js [engine-device]    # 19 checks × chromium/webkit/firefox × desktop/phone   (needs Playwright, see tests/lib.js)
 node tests/overlap.js                 # rotating words never overlap the intro text
+node tests/idle.js                    # GPU surface lost after a long idle (restored or not): the portrait must come back
 node tests/guard.js                   # right-click/copy blocked with the NDA message, fields still work
 node tests/fallback.js                # forces the iPhone/Safari squircle fallback and checks fields are really drawn
 node tests/visual.js snap before ; <change code> ; node tests/visual.js snap after ; node tests/visual.js diff before after

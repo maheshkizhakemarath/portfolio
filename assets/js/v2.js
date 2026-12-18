@@ -130,6 +130,17 @@
     return { dot: dot, lift: lift };
   }
   function hexToRgb(h) { var n = parseInt(h.slice(1), 16); return (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255); }
+  // If the browser takes the GPU surface away (after a long idle time) and doesn't give it back, build the cloud again.
+  var rebuilds = [];
+  function rebuildCloud() {
+    var now = Date.now();
+    rebuilds = rebuilds.filter(function (t) { return now - t < 60000; });
+    if (rebuilds.length >= 3) return;     // something is wrong with the GPU: don't loop forever
+    rebuilds.push(now);
+    try { if (portrait) portrait.destroy(); } catch (e) {}
+    portrait = null;
+    startCloud();
+  }
   function startCloud() {
     if (!window.DotPortrait || !hasWebGL()) return fallback();
     try {
@@ -139,6 +150,7 @@
         progress: portraitProgress,
         dissolve: dissolveAmount,
         onFrame: onFrame,
+        onContextLost: rebuildCloud,
         // keep the text column slightly wider than the portrait
         onLayout: function (box) {
           var tw = Math.round(box.w * 1.4) + "px";
