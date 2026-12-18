@@ -298,9 +298,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 }
 
 .year-block {
-  display: grid;
-  grid-template-columns: minmax(180px, 280px) 1fr;
-  gap: clamp(24px, 4vw, 64px);
+  display: block;
   padding: 40px 0 72px;
 }
 /* between years: a single fine line */
@@ -308,12 +306,15 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   border-top: 1px solid var(--line);
 }
 
+/* the header sits above the cards: the company on the left, the years on the right, both on the cards' edges */
 .year-label {
-  position: sticky;
-  top: 96px;
-  align-self: start;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(24px, 3vw, 40px);
 }
-/* the company leads; the years sit under it as the quiet line */
+/* the company leads; the years sit opposite as the quiet line */
 .year-org {
   display: block;
   font-size: clamp(32px, 4vw, 52px);
@@ -323,8 +324,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 }
 .year-years {
   display: block;
-  margin-top: 10px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -429,8 +429,8 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   .v2-nav { gap: 20px; }
 
 
-  .year-block { grid-template-columns: 1fr; padding: 32px 0 56px; gap: 24px; }
-  .year-label { position: static; }
+  .year-block { padding: 32px 0 56px; }
+  .year-label { flex-direction: column; align-items: flex-start; gap: 8px; }
   .tiles { grid-template-columns: 1fr; --card-h: 300px; }
   .tiles > li, .tiles > li:nth-child(n) { grid-column: auto; }
   .tile-thumb { border-radius: 28px; }
