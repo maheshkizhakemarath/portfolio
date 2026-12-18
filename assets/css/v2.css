@@ -116,10 +116,12 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 .stage-sticky {
   position: sticky;
   top: 0;
+  /* lvh = the screen with the browser's toolbar collapsed. svh left a strip at the bottom with no dots
+     (a visible line) once the toolbar slid away on phones and tablets. */
   height: 100vh;
-  height: 100svh;
+  height: 100lvh;
   margin-bottom: -100vh;
-  margin-bottom: -100svh;
+  margin-bottom: -100lvh;
   overflow: hidden;
 }
 
@@ -133,6 +135,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   align-items: center;
   justify-content: center;
   padding: 0 var(--gutter) 6vh;
+  padding-bottom: calc(6vh + 100lvh - 100svh);   /* the stage is lvh tall: keep the text centred in what's visible with the toolbar showing */
   text-align: center;
   pointer-events: none;
   opacity: var(--hero, 1);
