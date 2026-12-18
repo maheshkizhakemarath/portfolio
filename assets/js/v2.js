@@ -222,7 +222,10 @@
     });
     if (paras.length) {
       document.querySelector("[data-about-body]").innerHTML = paras
-        .map(function (t, i) { return '<p data-fade="about" class="about-lead">' + linkify(t).replace(/\n/g, "<br>") + "</p>"; })
+        .map(function (t, i) {
+          // keep a lone "I" with the word after it, and never leave a single word alone on the last line
+          t = t.replace(/\bI /g, "I\u00a0").replace(/ (\S+)$/, "\u00a0$1");
+          return '<p data-fade="about" class="about-lead">' + linkify(t).replace(/\n/g, "<br>") + "</p>"; })
         .join("");
     }
 

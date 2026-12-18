@@ -43,6 +43,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* browsers reset text-rendering on form controls, so the chat field would drop the body's setting */
+input, textarea, button, select { text-rendering: optimizeLegibility; }
+
 h1, h2, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 a { color: inherit; }
@@ -177,10 +180,8 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   font-weight: 450;
   line-height: 1.5;
   letter-spacing: -0.02em;
-  text-align: justify;
-  text-align-last: left;     /* the last line of each paragraph, and the greeting line, start at the left edge */
-  hyphens: auto;             /* breaks long words at the line end so justified lines don't gape */
-  -webkit-hyphens: auto;
+  text-align: left;          /* ragged right: even word spacing, no mid-word breaks */
+  text-wrap: pretty;         /* avoids a lone short word on the last line */
 }
 
 /* The reversed copy of the intro text: it only shows inside the portrait's outline (the mask is set in v2.js),
@@ -310,17 +311,18 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   gap: 16px;
   margin-bottom: 22px;
 }
-/* the company name: regular weight, the years sit opposite as the quiet line */
+/* the company name; the years sit opposite as the quiet line (same size and weight as each other) */
 .year-org {
   display: block;
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 400;
+  font-size: 17px;
+  font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 .year-years {
   display: block;
-  font-size: 15px;
+  font-size: 17px;
+  font-weight: 500;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
