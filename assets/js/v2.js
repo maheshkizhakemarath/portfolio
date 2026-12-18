@@ -58,10 +58,12 @@
   // The cloud holds for a moment, then gathers into the portrait over the next stretch of scrolling
   // (long enough for the words to be read); the intro text starts rising into view as it finishes.
   var GAP_UNDER_PORTRAIT = 56;   // px between the finished portrait and the first line of the intro
+  var FORM_LEN = 1.8;            // screens of scrolling it takes the cloud to gather into the portrait (after a 0.15 screen pause)
+  var WORD_HOLD = 0.35;          // screens of scrolling the finished portrait is held, with its last word, before the intro starts to rise
   function stageProgress() {
     var r = stage.getBoundingClientRect();
     var vh = window.innerHeight;
-    return Math.min(1, Math.max(0, (-r.top - 0.15 * vh) / (1.5 * vh)));
+    return Math.min(1, Math.max(0, (-r.top - 0.15 * vh) / (FORM_LEN * vh)));
   }
 
   // Timeline, by scroll:
@@ -91,15 +93,17 @@
     });
   }
 
-  // Each word gets an equal slice of the formation: it rises in, holds, then lifts away as the next arrives.
+  // Each word gets an equal slice of the scroll while the portrait forms: it rises in, holds, then lifts away as the next arrives.
+  // They follow the real scroll position (not the eased dots), so a word is always at the same place on the page whatever the
+  // scroll speed or direction. The last word does not lift away by itself: it holds until the intro rises to meet it (see updateFades).
   function updateWords(f) {
     var n = wordEls.length;
     if (!n) return;
-    var from = 0.16, to = 0.9, slot = (to - from) / n;
+    var from = 0.1, to = 0.92, slot = (to - from) / n;
     for (var i = 0; i < n; i++) {
       var a = from + i * slot;
       var inn = ss(a, a + slot * 0.3, f);
-      var out = ss(a + slot * 0.72, a + slot, f);
+      var out = i === n - 1 ? 0 : ss(a + slot * 0.72, a + slot, f);
       var o = inn * (1 - out);
       var e = wordEls[i];
       e.style.opacity = o.toFixed(3);
@@ -113,7 +117,6 @@
     var ft = f;
     var hero = 1 - ss(0.03, 0.2, ft);
     heroEl.style.setProperty("--hero", hero.toFixed(3));
-    updateWords(ft);
     hintEl.style.setProperty("--hint", (1 - ss(0.0, 0.06, ft)).toFixed(3));
   }
 
@@ -139,8 +142,8 @@
         onLayout: function (box) {
           var tw = Math.round(box.w * 1.4) + "px";
           aboutEl.style.setProperty("--text-w", tw);
-          // the gap under the portrait: once the portrait has formed (1.65 screens of scrolling), the intro starts this far below it
-          aboutEl.style.setProperty("--about-top", Math.round(window.innerHeight * 1.65 + box.bottom + GAP_UNDER_PORTRAIT) + "px");
+          // the gap under the portrait: once the portrait has formed (0.15 + FORM_LEN screens of scrolling) and been held (WORD_HOLD), the intro starts this far below it
+          aboutEl.style.setProperty("--about-top", Math.round(window.innerHeight * (0.15 + FORM_LEN + WORD_HOLD) + box.bottom + GAP_UNDER_PORTRAIT) + "px");
           portraitBox = box;
           // the words sit at 64% of the stage, but on a phone the intro rises into that spot before the last word is done,
           // so there they sit just under the portrait instead (higher up = they clear the intro in time)
@@ -354,6 +357,7 @@
     // The rotating words follow the (eased) dot animation, which can lag behind a fast scroll, so by themselves they
     // could still be on screen when the intro rises into their place. Tie them to the real scroll as well: they fade
     // out only as the first line of the intro closes in on them (and not before), and are gone before the two overlap.
+    updateWords(stageProgress());
     var introFirst = document.querySelector('[data-fade="about"]');
     if (wordsEl && introFirst && wordTopPx) {
       var wordY = wordsEl.getBoundingClientRect().top + wordTopPx;
