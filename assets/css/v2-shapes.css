@@ -28,9 +28,16 @@
 :is(.v2, body) .chat-chip, :is(.v2, body) .chat-input, :is(.v2, body) .chat-send { corner-shape: superellipse(1.6); }
 :is(.v2, body) .chat-msg { font-size: 17px; line-height: 1.55; }
 :is(.v2, body) .chat-msg--assistant { font-size: 18px; }
-:is(.v2, body) .chat-chip { font-size: 16px; padding: 11px 20px; border-radius: 999px; }
+:is(.v2, body) .chat-chip { font-size: 14px; padding: 7px 14px; border-radius: 999px; }
+/* quiet chips: a faint outline and softer text, so the suggestions stay in the background; the field and the answer carry the page */
+:is(.v2, body) .chat-chip { color: color-mix(in srgb, var(--text) 68%, var(--bg)); border-color: color-mix(in srgb, var(--text) 15%, var(--bg)); }
+:is(.v2, body) .chat-chip--fit { color: color-mix(in srgb, var(--text) 78%, var(--bg)); border-color: color-mix(in srgb, var(--text) 32%, var(--bg)); }
+:is(.v2, body) .chat-chip:hover:not(:disabled) { color: var(--text); border-color: color-mix(in srgb, var(--text) 45%, var(--bg)); }
 :is(.v2, body) .chat-input { font-size: 17px; line-height: 1.4; padding: 15px 22px; border-radius: 40px; }
-:is(.v2, body) .chat-input::placeholder { font-size: 17px; }
+:is(.v2, body) .chat-input::placeholder { font-size: 17px; color: color-mix(in srgb, var(--text) 42%, var(--field-bg)); opacity: 1; }
+/* the field has its own, slightly lighter fill, so it reads as a field */
+:is(.v2, body) .chat-input { --field-bg: color-mix(in srgb, #fff 26%, var(--bg)); background: var(--field-bg); border-color: color-mix(in srgb, var(--text) 22%, var(--bg)); }
+:is(.v2, body) .chat-input:focus { border-color: color-mix(in srgb, var(--text) 60%, var(--bg)); }
 :is(.v2, body) .chat-send { width: 54px; height: 54px; border-radius: 999px; }
 :is(.v2, body) .chat-send svg { width: 20px; height: 20px; }
 :is(.v2, body) .chat-form { gap: 10px; }

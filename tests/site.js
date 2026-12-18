@@ -116,7 +116,7 @@ async function run(engineName, vpName, viewport, isMobile) {
     return { mode: document.documentElement.classList.contains("chat-mode"), chip: g(".chat-chip"), input: g(".chat-input"), send: g(".chat-send"), floater: document.querySelectorAll(".v2-palette").length };
   });
   const cornerOk = (o) => o && (o.shape === "superellipse(1.6)" || o.sq);
-  rec(E, V, "chat opens with bigger type", chat.mode && chat.chip.fs === "16px" && chat.input.fs === "17px", JSON.stringify(chat.chip) + JSON.stringify(chat.input));
+  rec(E, V, "chat opens: small quiet chips, large field type", chat.mode && chat.chip.fs === "14px" && chat.input.fs === "17px", JSON.stringify(chat.chip) + JSON.stringify(chat.input));
   rec(E, V, "chat chips/input/send use the rounder corner (native or fallback)", cornerOk(chat.chip) && cornerOk(chat.input) && cornerOk(chat.send), `chip=${chat.chip.shape}/${chat.chip.sq} input=${chat.input.shape}/${chat.input.sq} send=${chat.send.shape}/${chat.send.sq}`);
   await page.screenshot({ path: `${OUT}/${tag}-6-chat.png` });
 
