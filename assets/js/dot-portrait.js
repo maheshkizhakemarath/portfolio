@@ -153,6 +153,8 @@
             if (vUv.y > uDisV) discard;   // the head has already come apart into dots
             vec4 ph = texture2D(map, vUv); float a = ph.a; if (a < 0.004) discard;
             float g = fract(sin(dot(floor(vUv*vec2(420.,455.)), vec2(12.9898,78.233)))*43758.5453);
+            // just under the line the photo crumbles into grain (more and more of it goes), instead of ending in a straight cut
+            if (uDisV < 1.5) { float keep = smoothstep(uDisV, uDisV - 0.11, vUv.y); if (g > keep) discard; }
             float bf = uBot > 0.0001 ? smoothstep(0.0, uBot, vUv.y) : 1.0;   // bottomFade 0 = a clean, straight cut
             if (uSmooth < .5) { if (g > bf) discard; } else a *= bf;   // grainy dots, or a clean soft fade
             if (a < 0.004) discard;
@@ -197,18 +199,18 @@
           // head-first dissolve: dots above the line break away, the further above it the further they have drifted
           float dRaw = aFace.y - uDisY;
           float dT = smoothstep(0., uDisBand, dRaw);
-          vOn = max(step(aKey, uCut), step(0.001, dRaw));
+          vOn = max(step(aKey, uCut), step(-0.42, dRaw));   // (the dots start a little before the line, as the photo there crumbles away)
           float lift = clamp(uCut - aKey, 0., 1.) * uLift;
           vec3 p = mix(position * uFrom, aFace, uM) + aDir * (uBurst * (0.35 + aR * 1.4));
           p += 0.022*vec3(sin(uTime*1.3+aR*40.), cos(uTime*1.1+aR*31.), sin(uTime*.9+aR*17.));
           p += aDir * (dT * (0.45 + aR * 1.1)); p.y += dT * (0.25 + aR * 0.5);
           p.z += lift*(0.9 + aR*0.9); p.xy *= 1. + lift*0.12; p.y += lift*lift*0.35*(aR - 0.3);
           vec4 mv = modelViewMatrix*vec4(p,1.);
-          gl_PointSize = uSize*uPR*(.55+aR*.9)/-mv.z;
+          gl_PointSize = uSize*uPR*(.55+aR*.9)*(1. + dT*0.7)/-mv.z;   // the dots swell a little as they drift away, so they don't shrink into dust
           gl_Position = projectionMatrix*mv;
           // fade dots out near the edges of the box, so the loose cloud never shows a hard rectangle
           vec2 n = abs(gl_Position.xy / gl_Position.w);
-          vFade = mix(1., (1. - smoothstep(0.8, 1.0, n.x)) * (1. - smoothstep(0.8, 1.0, n.y)), uEdge) * (1. - smoothstep(0.3, 1., dT));
+          vFade = mix(1., (1. - smoothstep(0.8, 1.0, n.x)) * (1. - smoothstep(0.8, 1.0, n.y)), uEdge) * (1. - smoothstep(0.5, 1., dT)) * (uDisY > 50. ? 1. : smoothstep(-0.42, 0., dRaw));
           // cursor: dots close to it are pushed away (in screen space) and glow, then drift back
           vec2 ndc = gl_Position.xy / gl_Position.w;
           vec2 dd = (ndc - uMouse) * vec2(uAspect, 1.);
