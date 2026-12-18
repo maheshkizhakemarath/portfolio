@@ -282,26 +282,26 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   margin-top: -48svh;
 }
 /* no soft gradient edge: it used to wash over the last lines of the intro text */
+/* the cards are wider than the intro paragraph above and centred on it (v2.js sets --text-w) */
 .work-inner {
-  max-width: 1280px;
+  width: min(calc(var(--text-w, 560px) * 1.38), calc(100% - 2 * var(--gutter)));
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0;
+  container-type: inline-size;
 }
 
+/* each company has its own "Work @ …" heading, so the section title is for screen readers only */
 .work-title {
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-  margin-bottom: 40px;
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .year-block {
-  display: grid;
-  grid-template-columns: minmax(180px, 280px) 1fr;
-  gap: clamp(24px, 4vw, 64px);
-  padding: 40px 0 72px;
+  display: block;
+  padding: 24px 0 64px;
 }
 /* between years: a single fine line */
 .year-block + .year-block {
@@ -309,21 +309,22 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 }
 
 .year-label {
-  position: sticky;
-  top: 96px;
-  align-self: start;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
 }
-/* the company leads; the years sit under it as the quiet line */
+/* "Work @ LEGO Group": regular weight, the years sit opposite as the quiet line */
 .year-org {
   display: block;
-  font-size: clamp(32px, 4vw, 52px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .year-years {
   display: block;
-  margin-top: 10px;
   font-size: 15px;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
@@ -332,10 +333,10 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 /* Project cards: a bento grid (9/5, 7/7, 5/9 of 14 columns) of full-bleed covers. On hover a blurred dark veil
    comes up with the title, a line about the project and "View project". */
 .tiles {
-  --card-h: clamp(280px, 28vw, 380px);
+  --card-h: clamp(240px, 20vw, 300px);
   display: grid;
   grid-template-columns: repeat(14, 1fr);
-  gap: clamp(14px, 1.7vw, 24px);
+  gap: 18px;
 }
 .tiles > li { grid-column: span 7; }
 .tiles > li:nth-child(6n+1), .tiles > li:nth-child(6n)   { grid-column: span 9; }
@@ -389,10 +390,15 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 .tile-title { display: block; font-size: clamp(20px, 2vw, 26px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
 .tile-sub { display: block; margin-top: 8px; max-width: 34em; font-size: 16px; line-height: 1.45; color: rgba(238, 244, 248, 0.8); }
 .tile-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; font-size: 14px; font-weight: 500; }
-.tile-go { display: inline-flex; align-items: center; gap: 6px; }
+.tile-go { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .tile-go svg { width: 16px; height: 16px; transition: transform 0.3s var(--ease); }
 .tile:hover .tile-go svg { transform: translateX(3px); }
-.tile-tag { color: rgba(238, 244, 248, 0.8); text-align: right; }
+
+/* when the column is too narrow for pairs, the cards stack one to a row */
+@container (max-width: 560px) {
+  .tiles { grid-template-columns: 1fr; --card-h: 300px; }
+  .tiles > li, .tiles > li:nth-child(n) { grid-column: auto; }
+}
 
 /* a touch screen has no hover: the title sits on the cover under a soft shade, always */
 @media (hover: none) {
@@ -429,8 +435,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   .v2-nav { gap: 20px; }
 
 
-  .year-block { grid-template-columns: 1fr; padding: 32px 0 56px; gap: 24px; }
-  .year-label { position: static; }
+  .year-block { padding: 24px 0 48px; }
   .tiles { grid-template-columns: 1fr; --card-h: 300px; }
   .tiles > li, .tiles > li:nth-child(n) { grid-column: auto; }
   .tile-thumb { border-radius: 28px; }

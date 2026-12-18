@@ -155,6 +155,7 @@
         onLayout: function (box) {
           var tw = Math.round(box.w * 1.4) + "px";
           aboutEl.style.setProperty("--text-w", tw);
+          document.documentElement.style.setProperty("--text-w", tw);   // the work cards are sized from it too
           // the gap under the portrait: once the portrait has formed (0.15 + FORM_LEN screens of scrolling) and been held (WORD_HOLD), the intro starts this far below it
           aboutEl.style.setProperty("--about-top", Math.round(window.innerHeight * (0.15 + FORM_LEN + WORD_HOLD) + box.bottom + GAP_UNDER_PORTRAIT) + "px");
           portraitBox = box;
@@ -254,15 +255,14 @@
               '<span class="tile-thumb">' + (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" />' : "") +
               '<span class="tile-veil"><span><span class="tile-title">' + esc(c.navTitle || c.title) + "</span>" +
               (c.subtitle ? '<span class="tile-sub">' + esc(c.subtitle) + "</span>" : "") + "</span>" +
-              '<span class="tile-foot"><span class="tile-go">View project <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.3 8h9.4M8 3.3 12.7 8 8 12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
-              (n.years ? '<span class="tile-tag">' + esc(n.years) + "</span>" : "") + "</span></span></span>" +
+              '<span class="tile-foot"><span class="tile-go">View project <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.3 8h9.4M8 3.3 12.7 8 8 12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span></span>' +
               "</a></li>"
             );
           })
           .join("");
         return (
           '<div class="year-block"><div class="year-label">' +
-          '<span class="year-org">' + esc(n.org) + "</span>" +
+          '<span class="year-org">Work @ ' + esc(n.org.replace(/^with the\s+/i, "")) + "</span>" +
           (n.years ? '<span class="year-years">' + esc(n.years) + "</span>" : "") + "</div>" +
           '<ul class="tiles">' + tiles + "</ul></div>"
         );
