@@ -244,9 +244,10 @@
           .map(function (c) {
             var cover = c.coverImage ? c.coverImage.replace(/^\.\.\//, "") : "";
             var coverSm = c.coverImageMobile ? c.coverImageMobile.replace(/^\.\.\//, "") : "";   // optional: a squarer cover for phones
+            var coverPos = /^\d+%( \d+%)?$/.test(c.coverPosition || "") ? c.coverPosition : "";   // optional: the part of the cover kept in view when the card crops it, e.g. "50% 0%" keeps the top
             return (
               '<li data-fade><a class="tile" href="case-studies/view.html?slug=' + encodeURIComponent(c.slug) + '">' +
-              '<span class="tile-thumb">' + (cover ? "<picture>" + (coverSm ? '<source media="(max-width: 600px)" srcset="' + esc(coverSm) + '" />' : "") + '<img src="' + esc(cover) + '" alt="" loading="lazy" /></picture>' : "") +
+              '<span class="tile-thumb">' + (cover ? "<picture>" + (coverSm ? '<source media="(max-width: 600px)" srcset="' + esc(coverSm) + '" />' : "") + '<img src="' + esc(cover) + '" alt="" loading="lazy"' + (coverPos ? ' style="object-position:' + coverPos + '"' : "") + ' /></picture>' : "") +
               '<span class="tile-veil"><span><span class="tile-title">' + esc(c.navTitle || c.title) + "</span>" +
               (c.subtitle ? '<span class="tile-sub">' + esc(c.subtitle) + "</span>" : "") + "</span>" +
               '<span class="tile-foot"><span class="tile-go">View project <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.3 8h9.4M8 3.3 12.7 8 8 12.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span></span>' +
