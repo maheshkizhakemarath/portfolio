@@ -202,7 +202,7 @@
 
   // ---------- Content ----------
   function parseGroupName(name) {
-    // "With the LEGO Group '24-'25" -> { org: "With the LEGO Group", years: "2024 – 2025" }
+    // "LEGO Group '24-'25" -> { org: "LEGO Group", years: "2024 – 2025" }
     var m = /\s*'(\d\d)\s*-\s*'(\d\d)\s*$/.exec(name || "");
     if (!m) return { org: name || "", years: "" };
     var yr = function (yy) { return (Number(yy) > 50 ? "19" : "20") + yy; };
