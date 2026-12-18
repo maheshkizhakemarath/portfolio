@@ -24,7 +24,7 @@ site without being asked. Run `node tests/site.js` before handing over a push; a
 ## Map
 | Path | What it is |
 |---|---|
-| `index.html` | Landing page (loads `v2.css`, `v2.js`, `dot-portrait.js`, three.js). Intro text lives in `assets/js/v2.js` (`INTRO`) and, as fallback, in the HTML |
+| `index.html` | Landing page (loads `v2.css`, `v2.js`, `dot-portrait.js`, three.js). Intro text lives in `data/site.json` (`about.bio`, editable in the admin's Edit profile) and, as fallback, in the HTML |
 | `case-studies/view.html` | The one project-page template: `?slug=…`. `case-studies/<slug>.html` are 13-line redirect stubs (old URLs) |
 | `data/site.json` | All content: `about`, `connect`, `groups` (work by company/year), `caseStudies` (blocks, passwords) |
 | `assets/css/styles.css` | Base styles + project-page + chat + admin (the v1 home rules and the group popover are gone) |
@@ -47,7 +47,7 @@ site without being asked. Run `node tests/site.js` before handing over a push; a
   `window.__forceSquircle = true` (`node tests/fallback.js` does). Computed colours from `color-mix()` come back as `color(srgb …)`, not `rgb()`.
 - **CSP** is a `<meta>` tag in both pages: new external hosts must be added there. `upgrade-insecure-requests` is deliberately absent (breaks Safari on localhost).
 - The rotating words are tied to scroll position as well as the eased animation (`updateFades` in v2.js); the intro starts at `--about-top`.
-- The intro text is baked into the page, not read from `data/site.json`, so editing the profile in the admin does not change it.
+- The intro on the landing page is `about.bio` in `data/site.json`: one entry per paragraph; a first entry ending in a comma is the greeting. The copy in `index.html` is only the fallback and should match it.
 - Passwords in `data/site.json` and the GitHub-token admin are as designed: a soft gate on a static site, not real access control.
 - Case-study images are large (`assets/img/case-studies` ≈ 97 MB, most of `.git`). Don't read or list them; don't add more without compressing.
 

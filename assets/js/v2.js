@@ -17,12 +17,6 @@
   // Words that flash up, one after another, while the cloud gathers into the portrait.
   // (Can be overridden from data/site.json with "words" inside "about".)
   var WORDS = ["Dad", "Husband", "Hopeless optimist", "Designer & Strategist"];
-  // The intro for this version. It is kept here so the main site's bio in data/site.json stays as it is;
-  // set INTRO to null to use that bio instead.
-  var INTRO = [
-    "Hi There,\n\nIn my two decades design career, I have seen the industry evolve through Web 2.0, skeuomorphic interfaces, the rise of smartphones and app ecosystems, responsive and mobile-first design, flat and Material Design, cloud-based products, design systems, conversational interfaces, and now generative and agentic AI. I have adapted through every wave, learning new tools and ways of working.",
-    "What hasn’t changed is my curiosity and attitude. I am a learner at heart. I stay afloat, ride along, excel and enjoy what I do. Sometimes I am clueless at first, but I have always figured things out, and I have done it with the people I work with. If you’re building something worth caring about, I would love to hear about it."
-  ];
   var wordEls = [];
   var wordsEl = document.querySelector("[data-words]");
   var wordTopPx = 0;   // where the words sit, in px from the top of the stage (set in onLayout)
@@ -220,9 +214,10 @@
     // Each bio entry is a paragraph; an entry that stops mid-sentence (no closing punctuation)
     // is joined with the next one, so the data can keep its short line breaks.
     var paras = [];
-    (INTRO || about.bio || []).forEach(function (line, i, all) {
+    (about.bio || []).forEach(function (line, i, all) {
       var prev = i > 0 ? all[i - 1] : "";
-      if (i > 0 && prev && !/[.!?…]["”’)]?$/.test(prev.trim())) paras[paras.length - 1] += " " + line;
+      if (i === 1 && /,$/.test(prev.trim())) paras[paras.length - 1] += "\n\n" + line;   // a first line ending in a comma is the greeting: the text follows after a blank line
+      else if (i > 0 && prev && !/[.!?…]["”’)]?$/.test(prev.trim())) paras[paras.length - 1] += " " + line;
       else paras.push(line);
     });
     if (paras.length) {

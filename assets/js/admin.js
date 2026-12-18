@@ -459,8 +459,8 @@
       <input class="admin-input" type="text" data-f-name value="${window.MKM.esc(about.name || "")}" />
       ${labelWithLink("Role", "[data-f-role]")}
       <input class="admin-input" type="text" data-f-role value="${window.MKM.esc(about.role || "")}" />
-      ${labelWithLink("About (one paragraph per line)", "[data-f-bio]")}
-      <textarea class="admin-textarea" rows="4" data-f-bio>${window.MKM.esc((about.bio || []).join("\n"))}</textarea>
+      ${labelWithLink("Intro on the home page (one paragraph per line; a first line ending in a comma is the greeting)", "[data-f-bio]")}
+      <textarea class="admin-textarea" rows="12" data-f-bio>${window.MKM.esc((about.bio || []).join("\n"))}</textarea>
       <label class="admin-label">Connect links (one per line, "Label | URL")</label>
       <textarea class="admin-textarea" rows="3" data-f-connect>${window.MKM.esc(
         (site.connect || []).map((c) => `${c.label} | ${c.url}`).join("\n")
