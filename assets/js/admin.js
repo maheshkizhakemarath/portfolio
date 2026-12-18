@@ -309,6 +309,18 @@
     return !!state.token;
   }
 
+  // Show saved changes on the page that is open (the landing page re-draws its name, role, words and work list)
+  function refreshHome(site) {
+    if (window.MKM.refreshHome) window.MKM.refreshHome(site);
+  }
+
+  // The editors work on the data the page loaded. If it has not arrived yet (or failed), say so instead of failing silently.
+  function siteOrWarn() {
+    if (!state.site && window.MKM.site) state.site = window.MKM.site;
+    if (!state.site) toast("The site data has not loaded yet. Try again in a moment.", true);
+    return state.site;
+  }
+
   function enterAdminMode() {
     document.documentElement.classList.add("admin-mode");
     renderAdminBar();
@@ -428,7 +440,8 @@
     if (editStudyBtn)
       editStudyBtn.addEventListener("click", () => {
         const slug = window.MKM.getSlugFromUrl();
-        const cs = state.site.caseStudies.find((c) => c.slug === slug);
+        const site = siteOrWarn();
+        const cs = site && site.caseStudies.find((c) => c.slug === slug);
         if (cs) openCaseStudyEditor(cs);
       });
   }
@@ -437,7 +450,8 @@
   // Profile editor (About + Connect)
   // ---------------------------------------------------------------------
   function openProfileEditor() {
-    const site = state.site;
+    const site = siteOrWarn();
+    if (!site) return;
     const about = site.about || {};
     const { overlay, close } = openModal(
       `
@@ -489,9 +503,7 @@
         await saveSiteJson(site, "Admin: update profile");
         close();
         toast("Profile saved.");
-        if (window.MKM.renderHome && document.querySelector("[data-home-root]")) {
-          window.MKM.renderHome(site);
-        }
+        refreshHome(site);
       } catch (err) {
         errorEl.textContent = err.message;
         btn.disabled = false;
@@ -512,7 +524,8 @@
   // end of its new scope.
   // ---------------------------------------------------------------------
   function openManageStudies() {
-    const site = state.site;
+    const site = siteOrWarn();
+    if (!site) return;
     if (!site.groups) site.groups = [];
 
     function topLevelEntries() {
@@ -803,9 +816,7 @@
         await saveSiteJson(site, "Admin: update past work list");
         toast("Past work list saved.");
         close();
-        if (window.MKM.renderHome && document.querySelector("[data-home-root]")) {
-          window.MKM.renderHome(site);
-        }
+        refreshHome(site);
       } catch (err) {
         errorEl.textContent = err.message;
         btn.disabled = false;
@@ -1229,6 +1240,9 @@
       }
     }
   };
+
+  // The page may have loaded its data before this script was ready; pick it up now.
+  if (window.MKM.site) window.MKM.onDataLoaded(window.MKM.site);
 
   document.addEventListener("DOMContentLoaded", wireLongPress);
 })();

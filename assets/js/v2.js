@@ -434,7 +434,11 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (site) {
       renderContent(site);
-      // hand the data to the admin tools (admin.js), which also give the footer its long-press login
+      // keep the data where admin.js can find it, whichever script finishes first
+      window.MKM = window.MKM || {};
+      window.MKM.site = site;
+      window.MKM.refreshHome = renderContent;   // admin.js calls this after saving, to show the change
+      // and hand it over now if admin.js is already running (it also gives the footer its long-press login)
       if (window.MKM && window.MKM.onDataLoaded) window.MKM.onDataLoaded(site);
     })
     .catch(function (e) { console.warn("Could not load site data", e); });
