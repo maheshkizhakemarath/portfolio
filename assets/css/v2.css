@@ -357,6 +357,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   background: var(--bg-raised);
   box-shadow: 0 0 0 1px var(--line);
 }
+.tile-thumb picture { display: block; height: 100%; }
 .tile-thumb img {
   display: block;
   width: 100%;
@@ -398,6 +399,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 @container (max-width: 560px) {
   .tiles { grid-template-columns: 1fr; --card-h: 300px; }
   .tiles > li, .tiles > li:nth-child(n) { grid-column: auto; }
+  .year-label { flex-direction: column; align-items: flex-start; gap: 6px; }   /* the years go under the heading instead of squeezing it */
 }
 
 /* a touch screen has no hover: the title sits on the cover under a soft shade, always */

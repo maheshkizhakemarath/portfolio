@@ -613,7 +613,8 @@
         }
       ],
       "group": "colourbox",
-      "coverImage": "../assets/img/case-studies/skyfish/cover-wide.png"
+      "coverImage": "../assets/img/case-studies/skyfish/cover-wide.png",
+      "coverImageMobile": "../assets/img/case-studies/skyfish/cover-mu3v76oo3dn5.png"
     },
     {
       "slug": "lego-house-journey",
