@@ -282,12 +282,10 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   margin-top: -48svh;
 }
 /* no soft gradient edge: it used to wash over the last lines of the intro text */
-/* the header and the cards are 20px wider than the intro paragraph above (v2.js sets --text-w), and centred like it */
 .work-inner {
-  width: min(calc(var(--text-w, 560px) + 20px), calc(100% - 2 * var(--gutter)));
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0;
-  container-type: inline-size;
+  padding: 0 var(--gutter);
 }
 
 .work-title {
@@ -395,13 +393,6 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 .tile-go svg { width: 16px; height: 16px; transition: transform 0.3s var(--ease); }
 .tile:hover .tile-go svg { transform: translateX(3px); }
 .tile-tag { color: rgba(238, 244, 248, 0.8); text-align: right; }
-
-/* the column is only a little wider than the intro, so on most screens the cards stack one to a row */
-@container (max-width: 700px) {
-  .tiles { grid-template-columns: 1fr; --card-h: 340px; }
-  .tiles > li, .tiles > li:nth-child(n) { grid-column: auto; }
-  .year-label { flex-direction: column; align-items: flex-start; gap: 8px; }
-}
 
 /* a touch screen has no hover: the title sits on the cover under a soft shade, always */
 @media (hover: none) {
