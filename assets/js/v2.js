@@ -72,7 +72,6 @@
   //   2. the portrait is held fully formed and clear while the introduction rises to meet it;
   //   3. when the first line of text almost touches the bottom of the photo, the portrait starts breaking into dots, beginning at the head
   //      and working down (the text follows with its own dissolve a little lower) (the portrait stays where it is; the work section then slides over what is left).
-  function torsoLine() { return portraitBox ? portraitBox.top + portraitBox.h * 0.6 : window.innerHeight * 0.5; }
   function dissolveAmount() {
     if (!portraitBox) return 0;
     var first = document.querySelector('[data-fade="about"]');
@@ -129,7 +128,6 @@
     var lift = parseFloat(cs.getPropertyValue("--hover-lift")); if (isNaN(lift)) lift = 0.5;
     return { dot: dot, lift: lift };
   }
-  function hexToRgb(h) { var n = parseInt(h.slice(1), 16); return (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255); }
   // If the browser takes the GPU surface away (after a long idle time) and doesn't give it back, build the cloud again.
   var rebuilds = [];
   function rebuildCloud() {

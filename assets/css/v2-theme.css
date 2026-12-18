@@ -20,8 +20,6 @@
   --text-dim: color-mix(in srgb, var(--text) 80%, var(--bg));
   --text-faint: color-mix(in srgb, var(--text) var(--faint-pct), var(--bg));
   --line: color-mix(in srgb, var(--text) 16%, transparent);
-  --dot: color-mix(in srgb, var(--text) 12%, var(--bg));
-  --shade: rgba(11, 26, 35, 0.25);
 
   /* the names the shared stylesheet (styles.css) uses */
   --bg-card: color-mix(in srgb, var(--text) 5%, var(--bg));

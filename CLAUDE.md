@@ -27,15 +27,15 @@ site without being asked. Run `node tests/site.js` before handing over a push; a
 | `index.html` | Landing page (loads `v2.css`, `v2.js`, `dot-portrait.js`, three.js). Intro text lives in `assets/js/v2.js` (`INTRO`) and, as fallback, in the HTML |
 | `case-studies/view.html` | The one project-page template: `?slug=…`. `case-studies/<slug>.html` are 13-line redirect stubs (old URLs) |
 | `data/site.json` | All content: `about`, `connect`, `groups` (work by company/year), `caseStudies` (blocks, passwords) |
-| `assets/css/styles.css` | Base styles + project-page + chat + admin (legacy v1 home rules were removed) |
+| `assets/css/styles.css` | Base styles + project-page + chat + admin (the v1 home rules and the group popover are gone) |
 | `assets/css/v2-theme.css` | Palette (Nordic fjord `#8da5b4`, text `#0b1a23`), shared by both pages |
 | `assets/css/v2-shapes.css` | Corner curve `superellipse(1.6)` for chat, gate, admin, lightbox; `.sq-poly` fallback rules |
 | `assets/css/v2.css` | Landing-page layout, nav, tiles, rotating words, reversed-text layer |
 | `assets/js/v2.js` | Landing logic: scroll timeline, words, intro paragraphs, reversed text over the portrait, work list |
 | `assets/js/dot-portrait.js` | three.js point cloud → portrait (shader, dissolve, hover) |
 | `assets/js/squircle.js` | Draws squircle corners (clip-path + SVG) where `corner-shape` is unsupported (iPhone/Safari, Firefox) |
-| `assets/js/render.js` | `window.MKM`: loads data, renders project pages; also legacy `renderHome` (v1 landing, unused by index) |
-| `assets/js/admin.js` | Long-press (3 s) the footer → login with a GitHub token → edit content, saves to GitHub |
+| `assets/js/render.js` | `window.MKM`: shared helpers and the project-page renderer (`renderCaseStudy`). The landing page draws itself in `v2.js` and keeps its data on `MKM.site` for `admin.js` |
+| `assets/js/admin.js` | Long-press (3 s) the footer → login with a GitHub token → edit content, saves to GitHub; after a save it calls `MKM.refreshHome` (set by `v2.js`) |
 | `assets/js/chat.js` | "Ask me" chat + job-fit panel; talks to the Cloudflare Worker (separate private repo `portfolio-assistant`) |
 | `assets/js/gate.js`, `gate-boot.js` | Password gate for project pages (soft, client-side) |
 | `assets/js/guard.js` | Blocks right-click, copy and dragging (shows "The design is under NDA with itself 🙂"); fields stay normal. Soft deterrent only |

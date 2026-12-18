@@ -377,7 +377,6 @@
         close();
         enterAdminMode();
         toast("Logged in as admin.");
-        if (window.MKM.onAdminEnabled) window.MKM.onAdminEnabled();
       } catch (err) {
         state.token = null;
         errorEl.textContent = err.message || "Login failed.";

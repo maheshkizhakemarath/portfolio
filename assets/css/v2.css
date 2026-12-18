@@ -407,8 +407,6 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 /* Text and tiles fade in as they rise from the bottom of the screen and fade out as they leave at the top (set from v2.js) */
 [data-fade] { will-change: opacity, transform; }
 
-
-
 /* ---------- Footer ---------- */
 .v2-footer {
   position: relative;
@@ -430,7 +428,6 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 @media (max-width: 760px) {
   .v2-header { padding-top: 22px; }
   .v2-nav { gap: 20px; }
-
 
   .year-block { padding: 24px 0 48px; }
   .tiles { grid-template-columns: 1fr; --card-h: 300px; }
@@ -503,5 +500,4 @@ html.chat-mode .v2-nav { display: none; }
 .tile-thumb, a:focus-visible, .v2-ask:focus-visible {
   corner-shape: superellipse(1.6);   /* see v2-shapes.css */
 }
-
 

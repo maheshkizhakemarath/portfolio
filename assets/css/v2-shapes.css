@@ -44,16 +44,16 @@
 :is(.v2, body) .chat-voice-btn { font-size: 15px; padding: 9px 18px; }
 
 /* ---------- Project pages: screenshots, embeds, the lightbox and the group popover ---------- */
-.case-embed, .case-shot, .case-shot img,
-.lightbox-card, .lightbox-card img,
-.group-popover-layer, .group-popover-layer img,
+.case-embed,
+.case-shot,
+.case-shot img,
+.lightbox-card,
+.lightbox-card img,
 .voice-stage { corner-shape: superellipse(1.6); }
 .case-embed, .case-shot { border-radius: 28px; }
 .case-shot img { border-radius: 16px; }
 .lightbox-card { border-radius: 44px; }
 .lightbox-card img { border-radius: 20px; }
-.group-popover-layer { border-radius: 28px; }
-.group-popover-layer img { border-radius: 20px; }
 .voice-stage { border-radius: 36px; }
 .voice-btn { corner-shape: superellipse(1.6); }
 
@@ -120,8 +120,6 @@
   .case-embed, .case-shot { border-radius: 20px; }
   .case-shot img { border-radius: 12px; }
   .lightbox-card { border-radius: 30px; }
-  .group-popover-layer { border-radius: 22px; }
-  .group-popover-layer img { border-radius: 14px; }
   .voice-stage { border-radius: 28px; }
   .admin-modal { border-radius: 32px; }
   .admin-bar { border-radius: 22px; }
