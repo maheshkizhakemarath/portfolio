@@ -8,6 +8,7 @@
 :root {
   /* the palette: Nordic fjord blue, a dusty blue-grey, with near-black navy text */
   --bg: #8da5b4;
+  --on-portrait: #cfe0ec;   /* intro text where it crosses the portrait (blended with 'difference'): a soft light tint, pure white was too harsh */
   --text: #0b1a23;
   --faint-pct: 84%;            /* how much of --text the faint text keeps (higher on light pages, for contrast) */
   --cloud-dot: #3f6075;        /* the opening dot cloud */

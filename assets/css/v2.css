@@ -184,7 +184,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 }
 
 /* The reversed copy of the intro text: it only shows inside the portrait's outline (the mask is set in v2.js),
-   and "difference" turns white into the opposite of whatever is behind it, so the words stay readable over the shirt and the face. */
+   and "difference" turns a light tint (--on-portrait, not pure white: that glared) into the opposite of whatever is behind it, so the words stay readable over the shirt and the face. */
 .about-rev {
   position: fixed;
   inset: 0;
@@ -192,14 +192,14 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   pointer-events: none;
   user-select: none;
   mix-blend-mode: difference;
-  color: #fff;
+  color: var(--on-portrait, #cfe0ec);
 }
 .about-rev .about-lead {
   position: absolute;
   left: 0;
   top: 0;
   margin: 0;
-  color: #fff;
+  color: var(--on-portrait, #cfe0ec);
   will-change: transform, opacity;
 }
 

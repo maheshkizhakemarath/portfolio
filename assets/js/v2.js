@@ -394,7 +394,10 @@
         // the intro stays fully visible while it is rising through the upper part of the screen, and only fades once its top passes about a sixth of the way down, just above the header
         o = inn * (1 - ss(vh * 0.16, vh * 0.02, r.top));
         e.style.opacity = o.toFixed(3);       // (set before the copy reads it)
-        syncRev(e, r);
+        e.style.transform = "translateY(" + ((1 - inn) * 24).toFixed(1) + "px)";
+        // the copy follows the paragraph's position *after* its rise offset is applied (read again), so the two never drift apart
+        syncRev(e, e.getBoundingClientRect());
+        continue;
       } else {
         o = inn * (1 - ss(vh * 0.3, vh * 0.1, mid));
       }
