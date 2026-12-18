@@ -54,7 +54,7 @@ async function run(engineName, vpName, viewport, isMobile) {
       align: cs("main .about-lead[data-fade]").textAlign, alignLast: cs("main .about-lead[data-fade]").textAlignLast,
       adminTrigger: !!document.querySelector("[data-admin-trigger]"),
       footer: document.querySelector(".v2-footer").innerText.trim(),
-      intro: document.querySelector("[data-about-body]").innerText,
+      intro: document.querySelector("[data-about-body]").innerText.replace(/\u00a0/g, " "),   // non-breaking spaces keep a lone I with the next word; read them as spaces
     };
   });
   rec(E, V, "home loads with Nordic fjord background", home.bg === "rgb(141, 165, 180)", home.bg);
@@ -62,7 +62,7 @@ async function run(engineName, vpName, viewport, isMobile) {
   rec(E, V, "WebGL point cloud started", home.canvas && !home.noCloud, `webgl=${home.hasGL} canvas=${home.canvas} noCloud=${home.noCloud}`);
   rec(E, V, "nav 'Ask me' and 'LinkedIn' same size/weight", home.askSize === home.linkSize && home.askWeight === home.linkWeight && home.askSize === "15px" && home.askWeight === "500", `${home.askSize}/${home.askWeight} vs ${home.linkSize}/${home.linkWeight}`);
   rec(E, V, "intro text is the new copy", /^Hi There,/.test(home.intro) && /I would love to hear about it/.test(home.intro) && /Sometimes I am clueless/.test(home.intro) && !/I’m|I’d love/.test(home.intro), JSON.stringify(home.paras));
-  rec(E, V, "intro is centred, reversed-text copies exist", home.align === "justify" && home.alignLast === "left" && home.clones === 2, `align=${home.align} clones=${home.clones}`);
+  rec(E, V, "intro is left-aligned, reversed-text copies exist", home.align === "left" && home.clones === 2, `align=${home.align} clones=${home.clones}`);
   rec(E, V, "footer centred copyright with admin long-press hook", home.adminTrigger && /© 2026 Mahesh Marath/.test(home.footer));
   await page.screenshot({ path: `${OUT}/${tag}-1-hero.png` });
 
