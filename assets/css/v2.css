@@ -303,11 +303,6 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
   display: block;
   padding: 24px 0 64px;
 }
-/* between years: a single fine line */
-.year-block + .year-block {
-  border-top: 1px solid var(--line);
-}
-
 .year-label {
   display: flex;
   align-items: baseline;
