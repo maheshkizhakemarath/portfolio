@@ -40,3 +40,29 @@
 
 /* ---- project page footer: just the copyright line, centred (the light / dark switch is gone) ---- */
 .site-footer { justify-content: center; text-align: center; }
+
+/* No selecting, copying or dragging out of the page (see assets/js/guard.js); fields you type in stay normal. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable=""], [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+img { -webkit-user-drag: none; }
+
+.nda-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  z-index: 2147483000;
+  max-width: calc(100vw - 32px);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.nda-toast.is-on { opacity: 1; transform: translate(-50%, 0); }

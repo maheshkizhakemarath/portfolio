@@ -9,6 +9,7 @@ password-gated case studies rendered from `data/site.json`.
 scripts/serve.sh                      # preview at http://localhost:8090  (NEVER open the .html files directly: unstyled)
 node tests/site.js [engine-device]    # 19 checks × chromium/webkit/firefox × desktop/phone   (needs Playwright, see tests/lib.js)
 node tests/overlap.js                 # rotating words never overlap the intro text
+node tests/guard.js                   # right-click/copy blocked with the NDA message, fields still work
 node tests/fallback.js                # forces the iPhone/Safari squircle fallback and checks fields are really drawn
 node tests/visual.js snap before ; <change code> ; node tests/visual.js snap after ; node tests/visual.js diff before after
 python3 scripts/stamp-assets.py       # cache-busting: run before every commit (rewrites ?v=… to file hashes)
@@ -36,6 +37,7 @@ site without being asked. Run `node tests/site.js` before handing over a push; a
 | `assets/js/admin.js` | Long-press (3 s) the footer → login with a GitHub token → edit content, saves to GitHub |
 | `assets/js/chat.js` | "Ask me" chat + job-fit panel; talks to the Cloudflare Worker (separate private repo `portfolio-assistant`) |
 | `assets/js/gate.js`, `gate-boot.js` | Password gate for project pages (soft, client-side) |
+| `assets/js/guard.js` | Blocks right-click, copy and dragging (shows "The design is under NDA with itself 🙂"); fields stay normal. Soft deterrent only |
 | `assets/js/boot.js`, `analytics.js`, `case-init.js`, `site.js` | http→https + load reveal; Google tag; project-page init; lightbox |
 | `tests/`, `scripts/` | Browser tests; tooling (above) |
 
