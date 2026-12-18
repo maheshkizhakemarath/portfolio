@@ -66,7 +66,7 @@ async function run(engineName, vpName, viewport, isMobile) {
   rec(E, V, "footer centred copyright with admin long-press hook", home.adminTrigger && /© 2026 Mahesh Marath/.test(home.footer));
   await page.screenshot({ path: `${OUT}/${tag}-1-hero.png` });
 
-  // ---------- Scroll: portrait forms, text arrives 56px under it ----------
+  // ---------- Scroll: portrait forms, text arrives under it ----------
   const vh = viewport.height;
   const formed = Math.round(vh * 1.65);
   for (let y = 300; y < formed; y += 300) await scrollTo(page, y);
@@ -78,7 +78,7 @@ async function run(engineName, vpName, viewport, isMobile) {
     return { textTop: Math.round(p.top), aboutTop: ab.style.getPropertyValue("--about-top"), scrollY: Math.round(scrollY), vh: innerHeight };
   });
   await page.screenshot({ path: `${OUT}/${tag}-2-formed.png` });
-  rec(E, V, "--about-top set from the portrait (56px gap logic)", /px$/.test(gap.aboutTop), JSON.stringify(gap));
+  rec(E, V, "--about-top set from the portrait (gap logic)", /px$/.test(gap.aboutTop), JSON.stringify(gap));
 
   // overlap with shirt, then dissolve, then work
   const about0 = await page.evaluate(() => document.querySelector("main .about-lead[data-fade]").getBoundingClientRect().top + scrollY);

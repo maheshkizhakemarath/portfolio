@@ -57,8 +57,9 @@
 
   // The cloud holds for a moment, then gathers into the portrait over the next stretch of scrolling
   // (long enough for the words to be read); the intro text starts rising into view as it finishes.
-  var GAP_UNDER_PORTRAIT = 56;   // px between the finished portrait and the first line of the intro
+  var GAP_UNDER_PORTRAIT = 84;   // px between the finished portrait and the first line of the intro
   var FORM_LEN = 1.8;            // screens of scrolling it takes the cloud to gather into the portrait (after a 0.15 screen pause)
+  var WORD_GAP = 68;             // px from the bottom of the portrait to the middle of the rotating word (about 55px of clear space above it)
   var WORD_HOLD = 0.35;          // screens of scrolling the finished portrait is held, with its last word, before the intro starts to rise
   function stageProgress() {
     var r = stage.getBoundingClientRect();
@@ -148,7 +149,7 @@
           // the words sit at 64% of the stage, but on a phone the intro rises into that spot before the last word is done,
           // so there they sit just under the portrait instead (higher up = they clear the intro in time)
           var stageH = wordsEl.getBoundingClientRect().height || window.innerHeight;
-          wordTopPx = Math.min(stageH * 0.64, box.bottom + 34);
+          wordTopPx = Math.min(stageH * 0.64, box.bottom + WORD_GAP);
           wordsEl.style.setProperty("--word-top", wordTopPx.toFixed(0) + "px");
           sizeRevLayer(); queueFades();
         },
