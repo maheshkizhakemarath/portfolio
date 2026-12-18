@@ -176,7 +176,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 .about-lead + .about-lead { margin-top: 18px; }
 .about-lead {
   color: var(--text);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 450;
   line-height: 1.5;
   letter-spacing: -0.02em;
@@ -285,7 +285,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 /* no soft gradient edge: it used to wash over the last lines of the intro text */
 /* the cards are wider than the intro paragraph above and centred on it (v2.js sets --text-w) */
 .work-inner {
-  width: min(calc(var(--text-w, 560px) * 1.38), calc(100% - 2 * var(--gutter)));
+  width: min(calc(var(--text-w, 560px) * 1.9), calc(100% - 2 * var(--gutter)));
   margin: 0 auto;
   padding: 0;
   container-type: inline-size;
@@ -330,7 +330,7 @@ a:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-ra
 /* Project cards: a bento grid (9/5, 7/7, 5/9 of 14 columns) of full-bleed covers. On hover a blurred dark veil
    comes up with the title, a line about the project and "View project". */
 .tiles {
-  --card-h: clamp(240px, 20vw, 300px);
+  --card-h: clamp(360px, 34vw, 500px);
   display: grid;
   grid-template-columns: repeat(14, 1fr);
   gap: 18px;
